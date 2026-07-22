@@ -1,0 +1,9 @@
+# Foundry Local SDK.
+# Windows: prefer the WinML build for better hardware acceleration (uses the GTX 1650 via Windows ML):
+#   pip install foundry-local-sdk-winml
+# Cross-platform default:
+foundry-local-sdk
+openai
+streamlit
+pypdf
+numpy
