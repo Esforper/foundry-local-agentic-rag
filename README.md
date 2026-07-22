@@ -69,12 +69,12 @@ streamlit run app.py
 
 ## 🧰 Teknoloji
 
-Foundry Local · Qwen2.5 (chat) · qwen3-embedding-0.6b (embeddings) · Streamlit · SQLite · pypdf · numpy · Python
+Foundry Local · Qwen3 (chat) · qwen3-embedding-0.6b (embeddings) · Streamlit · SQLite · pypdf · numpy · Python
 
 ## 📝 Notlar
 
-- Sohbet modeli varsayılan `qwen2.5-7b-instruct` (Türkçe kalitesi iyi). Yavaş gelirse
-  `qwen2.5-1.5b` veya `phi-4-mini` ile değiştir (config'te tek satır).
+- Sohbet modeli varsayılan `qwen3-4b` (GTX 1650'ye sığar, hızlı, Türkçesi iyi). Daha kaliteli ama
+  yavaş isteğe: `qwen2.5-7b` / `qwen3-8b`. Daha hızlı: `qwen3-1.7b` / `phi-4-mini`. (config'te tek satır.)
 - Python 3.11–3.13 önerilir; kurulumda wheel sorunu olursa bu sürümlerle bir venv kur.
 - Asistanın cevapları **bilgilendirme amaçlıdır, resmî bir görüş değildir.**
 

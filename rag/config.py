@@ -13,8 +13,10 @@ DB_PATH = DATA_DIR / "rag.db"           # single-file SQLite database
 # --- Foundry Local models ---
 # Run `foundry model list` (terminal) or `python -m rag.list_models` to see the
 # exact aliases available on your machine, then adjust these if needed.
-CHAT_MODEL_ALIAS = "qwen2.5-7b-instruct"    # good Turkish quality; if too slow: "qwen2.5-1.5b" or "phi-4-mini"
-EMBED_MODEL_ALIAS = "qwen3-embedding-0.6b"  # multilingual embeddings (handles Turkish)
+CHAT_MODEL_ALIAS = "qwen3-4b"   # verified in catalog; fits GTX 1650 (4-bit), fast, good Turkish.
+                                # Better quality (slower on a 4 GB GPU): "qwen2.5-7b", "qwen3-8b", "qwen3.5-4b".
+                                # Smaller / faster: "qwen3-1.7b", "phi-4-mini".
+EMBED_MODEL_ALIAS = "qwen3-embedding-0.6b"  # multilingual embeddings (handles Turkish) — verified in catalog
 APP_NAME = "disiplin_rag_asistani"
 
 # --- Chunking (character-based, simple and predictable) ---
