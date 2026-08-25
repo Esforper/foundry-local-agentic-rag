@@ -1,0 +1,9 @@
+# Light-corporate (Fluent-inspired) theme for the disciplinary-process RAG assistant.
+# Fine details (fonts, radii, cards, badges) live in ui/theme.py injected CSS.
+[theme]
+base = "light"
+primaryColor = "#0078D4"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F7FA"
+textColor = "#1B1B1F"
+font = "sans serif"

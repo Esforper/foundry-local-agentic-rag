@@ -1,0 +1,202 @@
+{
+  "_comment": "Maps every requirement from 'Summer School Foundry Local Plan.pdf' to how this project satisfies it. `check` names a test function in tests/test_plan_conformance.py that verifies it automatically (null = human-reviewed).",
+  "source_document": "Summer School Foundry Local Plan.pdf",
+  "requirements": [
+    {
+      "id": "P1-1",
+      "phase": "Faz 1 — Temel",
+      "requirement": "Foundry Local ile modeli tamamen cihaz üstünde / çevrimdışı çalıştırma",
+      "evidence": "rag/foundry_client.py (FoundryLocalManager + yerel OpenAI-uyumlu servis)",
+      "check": "test_foundry_client_local_llm"
+    },
+    {
+      "id": "P1-2",
+      "phase": "Faz 1 — Temel",
+      "requirement": "Metin embedding'leri (metin → anlamsal vektör) üretme",
+      "evidence": "rag/foundry_client.py::embed / embed_one",
+      "check": "test_embeddings_available"
+    },
+    {
+      "id": "P1-3",
+      "phase": "Faz 1 — Temel",
+      "requirement": "Vektör benzerlik araması (cosine similarity)",
+      "evidence": "rag/retrieve.py::_cosine_scores",
+      "check": "test_cosine_similarity_search"
+    },
+    {
+      "id": "P1-4",
+      "phase": "Faz 1 — Temel",
+      "requirement": "SQLite ile yerel depolama (belge metni + embedding)",
+      "evidence": "rag/store.py (documents + chunks tabloları, embedding sütunu)",
+      "check": "test_sqlite_storage_schema"
+    },
+    {
+      "id": "P1-5",
+      "phase": "Faz 1 — Temel",
+      "requirement": "Prompt engineering: system/user rolleri, 'bilmiyorsan söyle', kaynak göster",
+      "evidence": "rag/answer.py::SYSTEM_PROMPT",
+      "check": "test_prompt_engineering_rules"
+    },
+    {
+      "id": "P1-6",
+      "phase": "Faz 1 — Temel",
+      "requirement": "Düzenli Python proje yapısı + requirements.txt",
+      "evidence": "rag/ paketi, app.py, requirements.txt",
+      "check": "test_project_structure"
+    },
+    {
+      "id": "P2-1",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Belgeleri parçalara (chunk) bölme",
+      "evidence": "rag/chunking.py (yapı-farkında: BÖLÜM → MADDE → a/b maddeleri; başlık her parçaya taşınır)",
+      "check": "test_chunking_exists"
+    },
+    {
+      "id": "P2-2",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Her chunk için embedding hesaplama",
+      "evidence": "rag/ingest.py::ingest_file (foundry_client.embed)",
+      "check": "test_ingest_embeds_chunks"
+    },
+    {
+      "id": "P2-3",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Chunk + embedding'i SQLite'a kaydetme",
+      "evidence": "rag/store.py::add_document",
+      "check": "test_sqlite_storage_schema"
+    },
+    {
+      "id": "P2-4",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Tekrar-çalıştırılabilir / idempotent ingestion (opsiyonel iyileştirme)",
+      "evidence": "rag/ingest.py (SHA-256 hash) + store.document_exists",
+      "check": "test_idempotent_ingestion"
+    },
+    {
+      "id": "P2-5",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "get_top_chunks(query): en alakalı K parçayı döndüren retrieval fonksiyonu",
+      "evidence": "rag/retrieve.py::get_top_chunks (dense cosine + BM25, RRF ile birleştirilir)",
+      "check": "test_get_top_chunks_topk"
+    },
+    {
+      "id": "P2-6",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "answer_query(user_question): bağlam getir + system prompt + yerel LLM ile cevap",
+      "evidence": "rag/answer.py::answer_query",
+      "check": "test_answer_query_pipeline"
+    },
+    {
+      "id": "P2-7",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Yerel LLM sohbet (chat completion) entegrasyonu",
+      "evidence": "rag/foundry_client.py::chat",
+      "check": "test_foundry_client_local_llm"
+    },
+    {
+      "id": "P2-8",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Kullanıcı arayüzü (CLI / Streamlit / HTML seçeneklerinden biri) — Streamlit seçildi",
+      "evidence": "app.py (Streamlit; Belgeler + Sohbet + Testler sekmeleri)",
+      "check": "test_streamlit_ui"
+    },
+    {
+      "id": "P2-9",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Sorumlu çıktı: bağlam yetersizse 'bilmiyorum' de, uydurma",
+      "evidence": "rag/answer.py::SYSTEM_PROMPT + fallback",
+      "check": "test_prompt_engineering_rules"
+    },
+    {
+      "id": "P2-10",
+      "phase": "Faz 2 — Uygulama",
+      "requirement": "Kaynak atıfları (source citations)",
+      "evidence": "rag/answer.py (bağlamda [Kaynak: ...]) + ui/components.py::render_sources (app.py kaynak paneli)",
+      "check": "test_source_citations"
+    },
+    {
+      "id": "P3-1",
+      "phase": "Faz 3 — Test",
+      "requirement": "Fonksiyonel test: cevaplanabilir + cevaplanamaz soru seti",
+      "evidence": "eval/questions.json (answerable + unanswerable)",
+      "check": "test_question_set_categories"
+    },
+    {
+      "id": "P3-2",
+      "phase": "Faz 3 — Test",
+      "requirement": "Edge case'ler (boş sorgu, çok genel soru)",
+      "evidence": "eval/questions.json (edge) + eval/run_eval.py boş-sorgu koruması + app.py st.chat_input",
+      "check": "test_edge_cases_covered"
+    },
+    {
+      "id": "P3-3",
+      "phase": "Faz 3 — Test",
+      "requirement": "Çıktıları yakalama + belgelendirme (test sonuçları raporu)",
+      "evidence": "eval/run_eval.py → eval/results.md + eval/results.json",
+      "check": "test_eval_harness_reports"
+    },
+    {
+      "id": "P3-4",
+      "phase": "Faz 3 — Test",
+      "requirement": "Performans / yanıt süresi ölçümü (~1-3 sn hedefi)",
+      "evidence": "eval/run_eval.py (per-soru gecikme ölçümü)",
+      "check": "test_latency_measured"
+    },
+    {
+      "id": "P3-5",
+      "phase": "Faz 3 — Test",
+      "requirement": "Değerlendirme & iyileştirme (kaynak atfı/doğruluk kontrolü)",
+      "evidence": "rag/agents/verifier.py + eval otomatik verdict'leri",
+      "check": "test_grounding_verification"
+    },
+    {
+      "id": "P3-6",
+      "phase": "Faz 3 — Doküman",
+      "requirement": "Proje README / dokümantasyon (amaç, çalıştırma, tasarım)",
+      "evidence": "README.md + docs/superpowers/specs/",
+      "check": "test_readme_sections"
+    },
+    {
+      "id": "P3-7",
+      "phase": "Faz 3 — Doküman",
+      "requirement": "Kod temizliği + açıklayıcı yorumlar",
+      "evidence": "Tüm modüllerde docstring/yorum",
+      "check": "test_modules_documented"
+    },
+    {
+      "id": "X-1",
+      "phase": "Plan Ötesi — Agentic",
+      "requirement": "Yönlendirici ajan: soruyu inceleyip stratejiyi seçer (reddet / basit / derin / araçlı), hiç LLM çağrısı yapmadan",
+      "evidence": "rag/agents/router.py",
+      "check": "test_router_is_model_free"
+    },
+    {
+      "id": "X-2",
+      "phase": "Plan Ötesi — Agentic",
+      "requirement": "Araç kullanan ajan (tool-calling): model kendi aramasını yapar — belge_ara, madde_getir, belgeleri_listele",
+      "evidence": "rag/agents/tools.py + rag/agents/react.py",
+      "check": "test_tool_calling_agent"
+    },
+    {
+      "id": "X-3",
+      "phase": "Plan Ötesi — Agentic",
+      "requirement": "Yapı-farkında parçalama: her parça ait olduğu madde/başlık yolunu taşır (yanlış maddeye atıf riskini kaldırır)",
+      "evidence": "rag/chunking.py::chunk_document",
+      "check": "test_chunks_carry_their_section"
+    },
+    {
+      "id": "X-4",
+      "phase": "Plan Ötesi — Agentic",
+      "requirement": "Hibrit getirme: anlamsal (dense) + sözcüksel (BM25) arama, RRF ile birleştirme",
+      "evidence": "rag/retrieve.py",
+      "check": "test_hybrid_retrieval"
+    },
+    {
+      "id": "X-5",
+      "phase": "Plan Ötesi — Agentic",
+      "requirement": "Ölçüme dayalı gecikme optimizasyonu: bağlam bütçesi + profil (hız/kalite) + LLM çağrısı atlayan doğrulayıcı",
+      "evidence": "rag/config.py (MAX_CONTEXT_CHARS, PROFILE) + rag/agents/verifier.py",
+      "check": "test_context_budget_is_enforced"
+    }
+  ]
+}

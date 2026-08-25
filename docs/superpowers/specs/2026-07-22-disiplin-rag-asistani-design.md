@@ -106,12 +106,19 @@ Sistem promptu şu kuralları dayatır: (1) yalnızca verilen bağlamı kullan, 
 - "Bilmiyorum" davranışı: belgede olmayan soruda uydurmuyor mu?
 - Performans: tipik soruda cevap süresi (model seçim kararına girdi).
 
-## 9. Faz 2 — Multi-agent (özet, sonra detaylandırılacak)
+## 9. Faz 2 — Multi-agent (uygulandı ✅)
 
-Orkestratör soruyu **alt-sorulara** böler (fiil → ceza → prosedür → süre) → her biri için uzman
-retriever → **doğrulayıcı ajan** cevabın gerçekten bağlama dayandığını kontrol eder → sentez.
-**SLM-öncelikli** desen: küçük model rutin işleri yapar, yalnızca zor akıl yürütmede daha büyük
-modele yükseltilir. Belge yönetimi ve SQLite katmanı aynen korunur.
+`rag/agents/` altında dört ajan + orkestratör:
+- **Planlayıcı** (`planner.py`): soruyu alt-sorulara böler (fiil → ceza → prosedür → süre).
+- **Getirici**: her alt-soru için `retrieve.get_top_chunks` ile bağlam toplar (dedupe'lı).
+- **Sentezleyici** (`synthesizer.py`): alt-soru bağlamlarını tek, kaynak-atıflı cevaba birleştirir.
+- **Doğrulayıcı** (`verifier.py`): cevabın bağlama dayandığını denetler (grounded/partial/ungrounded).
+- **Orkestratör** (`orchestrator.py`): plan → getir → sentezle → doğrula akışını yürütür, bir "trace" döndürür.
+
+Arayüzde **⚡ Basit RAG** ve **🧠 Multi-agent** modları yan yana; multi-agent modunda ajan adımları
+ve doğrulama sonucu gösterilir. **SLM-öncelikli**: tüm ajanlar aynı yerel küçük modelde (Foundry
+Local) çalışır. Belge yönetimi ve SQLite katmanı aynen korunur. Ayarlar: `SUBQ_TOP_K`,
+`MAX_SUBQUESTIONS`, `ENABLE_VERIFIER` (config.py).
 
 ## 10. Kapsam Dışı (YAGNI)
 

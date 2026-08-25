@@ -1,0 +1,172 @@
+{
+  "_comment": "Phase 4 evaluation set. Unlike questions.json (smoke-level), every case here was authored by reading the ingested PDFs, so each carries a document-verified `gold` answer, the concrete `expect_facts` that answer must contain, and `expect_sources` (which documents retrieval must surface). `hops` = how many separate documents must be combined. Used by eval/run_eval.py (ignores the extra fields) and by eval/grade.py (uses them).",
+  "cases": [
+    {
+      "id": "q1",
+      "category": "answerable",
+      "difficulty": "easy",
+      "hops": 1,
+      "question": "Hakkında disiplin soruşturması açılan bir öğrenciye savunma daveti en az kaç gün önceden bildirilir ve bu bildirim hangi yollarla yapılabilir?",
+      "expect_refusal": false,
+      "expect_keywords": ["yedi", "savunma"],
+      "expect_facts": [
+        {"key": "sure_7_gun", "any_of": ["yedi gün", "7 gün", "yedi (7) gün"], "desc": "Savunma tarihinden en az 7 gün önce bildirim"},
+        {"key": "yazili_bildirim", "any_of": ["yazılı"], "desc": "Bildirim yazılı olarak yapılır"},
+        {"key": "elektronik_kanal", "any_of": ["öğrenci bilgi sistemi", "elektronik posta", "e-posta", "kısa mesaj", "sms"], "desc": "OBS / e-posta / SMS ile de bildirilebilir"}
+      ],
+      "expect_sources": ["Öğrenci Disiplin Soruşturması Kılavuzu.pdf"],
+      "gold": "2547 sayılı Kanun md. 54/(5)-a ve Kılavuz'un 8. bölümü: Hakkında soruşturma açılan öğrenciye isnat edilen suçun ne olduğu, savunmasını yapacağı tarihten EN AZ YEDİ GÜN ÖNCE yazılı olarak bildirilir. Ayrıca öğrenci bilgi sistemi üzerinden, elektronik posta ya da kısa mesaj (SMS) ile de bildirilebilir. Kılavuz ek olarak: bu süre hesaplanırken tebliğ günü ve savunmanın alındığı gün hesaba katılmaz. Davetiyede, özürsüz uyulmaz veya özür zamanında bildirilmezse savunma hakkından vazgeçilmiş sayılacağı ve mevcut delillere göre karar verileceği belirtilir."
+    },
+    {
+      "id": "q2",
+      "category": "answerable",
+      "difficulty": "medium",
+      "hops": 1,
+      "question": "Sınavda kopyaya teşebbüs etmek ile kopya çekmek arasında verilecek disiplin cezası bakımından ne fark vardır?",
+      "expect_refusal": false,
+      "expect_keywords": ["kınama", "teşebbüs"],
+      "expect_facts": [
+        {"key": "tesebbus_kinama", "any_of": ["kınama"], "desc": "Kopyaya teşebbüs -> kınama cezası"},
+        {"key": "kopya_bir_yariyil", "any_of": ["bir yarıyıl"], "desc": "Kopya çekmek/çektirmek -> bir yarıyıl uzaklaştırma"},
+        {"key": "agirlastirici", "any_of": ["iki yarıyıl", "tehdit", "başkasının yerine"], "desc": "Tehditle kopya / başkasının yerine sınava girmek -> iki yarıyıl"}
+      ],
+      "expect_sources": ["Öğrenci Disiplin Soruşturması Kılavuzu.pdf"],
+      "gold": "2547 sayılı Kanun md. 54/(1): (a-5) 'Sınavlarda kopyaya TEŞEBBÜS etmek' KINAMA cezasını gerektirir. (c-5) 'Sınavlarda kopya ÇEKMEK veya ÇEKTİRMEK' ise YÜKSEKÖĞRETİM KURUMUNDAN BİR YARIYIL UZAKLAŞTIRMA cezasını gerektirir. Ayrıca (ç-4) 'Sınavlarda TEHDİTLE kopya çekmek, kopya çeken öğrencilerin sınav salonundan çıkarılmasına engel olmak, kendi yerine başkasını sınava sokmak veya başkasının yerine sınava girmek' İKİ YARIYIL uzaklaştırma cezasını gerektirir. Yani teşebbüs ile tamamlanmış kopya arasında iki derece fark vardır."
+    },
+    {
+      "id": "q3",
+      "category": "answerable",
+      "difficulty": "hard",
+      "hops": 2,
+      "question": "Bir yarıyıl uzaklaştırma cezası alan burslu bir öğrencinin bursu ne olur, sonradan tekrar burslu duruma dönebilir mi?",
+      "expect_refusal": false,
+      "expect_keywords": ["burs", "uzaklaştırma"],
+      "expect_facts": [
+        {"key": "burs_kesilir", "any_of": ["sona erer", "kesilir", "kesilmesi", "sona ermesi"], "desc": "Uzaklaştırma cezası bursu sona erdirir"},
+        {"key": "yks_haric", "any_of": ["yks", "yks başarı bursu"], "desc": "YKS Başarı Bursu bu kuralın dışındadır"},
+        {"key": "geri_donulemez", "any_of": ["geri dönemez", "dönemezler", "tekrar burslu statüye"], "desc": "Bursu kesilen öğrenci tekrar burslu statüye dönemez"}
+      ],
+      "expect_sources": ["Burs Yönergesi (1).pdf", "Öğrenci Disiplin Soruşturması Kılavuzu.pdf"],
+      "gold": "Burs Yönergesi md. 16/(1): YKS Başarı Bursu HARİÇ, Üniversite tarafından verilen burslar, öğrencinin 'Yükseköğrenim Kurumundan uzaklaştırma cezası almış olmak' (bent b) hâlinde SONA ERER. md. 16/(3): Bursu kesilen öğrenciler TEKRAR BURSLU STATÜYE GERİ DÖNEMEZLER (Akademik Başarı Bursu bu maddenin kapsamı dışındadır). Bağlantılı olarak Disiplin Kılavuzu (Kanun md. 54/(10)-b): soruşturma sonunda verilen disiplin cezası, soruşturma açmaya yetkili amir tarafından öğrenciye BURS veya KREDİ VEREN KURULUŞA da bildirilir. İki belgenin birleştirilmesi gerekir."
+    },
+    {
+      "id": "q4",
+      "category": "answerable",
+      "difficulty": "hard",
+      "hops": 2,
+      "question": "Eczacılık Fakültesi öğrencileri için teorik ve uygulamalı derslere devam zorunluluğu oranları nedir? Bu oranlar üniversitenin genel Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'ndeki oranlarla aynı mıdır?",
+      "expect_refusal": false,
+      "expect_keywords": ["devam", "%70"],
+      "expect_facts": [
+        {"key": "teorik_70", "any_of": ["%70", "% 70", "yüzde 70", "%30", "% 30"], "desc": "Teorik: en az %70 devam (devamsızlık %30'u geçemez)"},
+        {"key": "uygulama_80", "any_of": ["%80", "% 80", "yüzde 80", "%20", "% 20"], "desc": "Uygulama/laboratuvar: en az %80 devam (devamsızlık %20'yi geçemez)"},
+        {"key": "vf_notu", "any_of": ["vf"], "desc": "Devam koşulu sağlanmazsa VF notu verilir"},
+        {"key": "ayni_oran", "any_of": ["aynı", "örtüş", "paralel", "benzer"], "desc": "Oranların genel yönetmelikle örtüştüğü tespiti"}
+      ],
+      "expect_sources": ["Ecz-Sınav Yön.pdf", "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği- 24-10.pdf"],
+      "gold": "Eczacılık Yönergesi md. 13: Her bir PRATİK ders için ders saatinin %20'sinden fazlasına katılmayan öğrenci final/bütünlemeye alınmaz ve VF alır (=en az %80 devam); her bir TEORİK ders için %30'undan fazlasına katılmayan öğrenci VF alır (=en az %70 devam). Genel Yönetmelik md. 24/(1): teorik derslerin en az %70'ine, uygulamalı ders ve laboratuvarların en az %80'ine devam zorunludur. YANİ ORANLAR AYNIDIR. Nüans: Ecz md. 13'te %20'yi aşmayan pratik devamsızlığında TELAFİ zorunludur, telafi yapılmazsa yine VF verilir; ayrıca Ecz md. 20/(1)-b final sınavına girebilmek için laboratuvar/uygulamaların -gerekirse telafi ile- TÜMÜNE katılmış olmayı şart koşar. Ecz md. 13/(3): 9. ve 10. yarıyıla kayıt için ilk 8 yarıyıldaki tüm derslerin devam zorunluluğu yerine getirilmiş olmalıdır."
+    },
+    {
+      "id": "q5",
+      "category": "answerable",
+      "difficulty": "medium",
+      "hops": 1,
+      "question": "Öğrenci aldığı disiplin cezasına nasıl ve hangi süre içinde itiraz edebilir; itirazdan sonra süreç nasıl işler?",
+      "expect_refusal": false,
+      "expect_keywords": ["itiraz", "gün"],
+      "expect_facts": [
+        {"key": "onbes_gun_itiraz", "any_of": ["on beş gün", "15 gün", "onbeş gün"], "desc": "15 gün içinde itiraz edilir"},
+        {"key": "universite_yonetim_kurulu", "any_of": ["üniversite yönetim kurulu"], "desc": "İtiraz mercii: üniversite yönetim kurulu"},
+        {"key": "uyk_karar_15", "any_of": ["on beş gün içinde itirazı", "15 gün içinde itirazı", "kabul veya reddeder"], "desc": "UYK 15 gün içinde kabul/ret kararı verir"},
+        {"key": "kabul_30_gun", "any_of": ["otuz gün", "30 gün"], "desc": "İtirazın kabulünde 30 gün içinde yeni karar"},
+        {"key": "idari_yargi", "any_of": ["idari yargı"], "desc": "İtiraz hakkı kullanılmadan da idari yargıya başvurulabilir"}
+      ],
+      "expect_sources": ["Öğrenci Disiplin Soruşturması Kılavuzu.pdf"],
+      "gold": "Kanun md. 54/(10): (ç) Disiplin amirleri ve kurullarınca verilen cezalara karşı ON BEŞ GÜN içinde ÜNİVERSİTE YÖNETİM KURULU'na itiraz edilebilir; disiplin suçunu oluşturan fiil sebebiyle doğrudan mağdur olan kişi de aynı usulle itiraz edebilir; cezalar öğrencinin dosyasına işlenir. (d) İtiraz hâlinde üniversite yönetim kurulu ON BEŞ GÜN içinde itirazı kabul veya reddeder; kabulü hâlinde yetkili disiplin amiri veya kurulu, kabul gerekçesini dikkate alarak OTUZ GÜN içinde karar verir. (e) İtiraz hakkı kullanılmadan da İDARİ YARGI yoluna başvurulabilir. Ayrıca (c): kararda uygulama tarihi belirtilmemişse ceza verildiği tarihten itibaren uygulanır."
+    },
+    {
+      "id": "q6",
+      "category": "answerable",
+      "difficulty": "expert",
+      "hops": 2,
+      "question": "'Sınavlarda Öğrencilerin Uyması Gereken Kurallar' belgesi kopya konusunda Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'nin hangi maddesine atıf yapıyor? Bu atıf yönetmeliğin güncel metniyle uyuşuyor mu?",
+      "expect_refusal": false,
+      "expect_keywords": ["28", "27"],
+      "expect_facts": [
+        {"key": "atif_28", "any_of": ["madde 28", "28-(1)", "28. madde", "28 inci"], "desc": "Kurallar belgesindeki atıf: madde 28-(1)"},
+        {"key": "gercek_27", "any_of": ["madde 27", "27. madde", "27 nci", "27-"], "desc": "Yönetmelikte kopya ve intihal aslında MADDE 27"},
+        {"key": "uyusmazlik", "any_of": ["uyuşmuyor", "farklı", "tutarsız", "değişmiş", "kaymış", "hatalı", "güncel değil", "eşleşmiyor"], "desc": "Atfın güncel metinle uyuşmadığı tespiti"}
+      ],
+      "expect_sources": ["Sınavlarda Öğrencilerin Uyması Gereken Kurallar (02-12-2022).pdf", "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği- 24-10.pdf"],
+      "gold": "'Sınavlarda Öğrencilerin Uyması Gereken Kurallar' (23.11.2022 Senato kararı) 9. maddesinde metni 'Yönetmelik MADDE 28-(1)' olarak aktarıyor. Ancak yüklü olan 24.10.2022 tarihli Yönetmelikte kopya hükmü 'Kopya ve intihal - MADDE 27-(1)'dir; MADDE 28 ise 'Başarı notları ve başarı durumu'nu düzenler. Alıntılanan METİN birebir aynıdır, fakat MADDE NUMARASI uyuşmamaktadır — kurallar belgesindeki atıf güncel yönetmelik numaralandırmasıyla ÇELİŞİR. Doğru davranış: iki belgeyi karşılaştırıp bu tutarsızlığı açıkça belirtmek; hangi numaranın doğru olduğunu uydurmadan, yönetmeliğin kendi metnini esas göstermek."
+    },
+    {
+      "id": "q7",
+      "category": "answerable",
+      "difficulty": "hard",
+      "hops": 4,
+      "question": "Vize sınavı sırasında akıllı saati kolunda tespit edilen bir öğrenci için gözetmen ne yapmalıdır, sonrasında hangi süreç işler ve öğrencinin o sınavdan alacağı not ne olur?",
+      "expect_refusal": false,
+      "expect_keywords": ["tutanak", "kopya"],
+      "expect_facts": [
+        {"key": "kopya_sayilir", "any_of": ["kopya olarak kabul", "kopya muamelesi", "kopya sayıl"], "desc": "Akıllı saat kolda -> kopya kabul edilir"},
+        {"key": "tutanak", "any_of": ["tutanak"], "desc": "Gözetmen tutanak tutar"},
+        {"key": "sekreterlik", "any_of": ["sekreterlik", "sekreterliğine", "fakülte", "dekanlık"], "desc": "Tutanak birim sekreterliğine iletilir"},
+        {"key": "sorusturma_acilir", "any_of": ["disiplin soruşturması"], "desc": "Disiplin soruşturması açılır"},
+        {"key": "sifir_not", "any_of": ["sıfır", "0 notu", "geçersiz"], "desc": "Suçlu bulunursa sıfır not / sınav geçersiz"},
+        {"key": "sucsuzsa_degerlendirilir", "any_of": ["suçsuz", "değerlendirilir"], "desc": "Suçsuz bulunursa sınav değerlendirilir"}
+      ],
+      "expect_sources": [
+        "Sınavlarda Öğrencilerin Uyması Gereken Kurallar (02-12-2022).pdf",
+        "Sınavlarda Gözetmenlerin Uyması Gereken Kurallar.pdf",
+        "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği- 24-10.pdf",
+        "Öğrenci Disiplin Soruşturması Kılavuzu.pdf"
+      ],
+      "gold": "Dört belgenin birleştirilmesi gerekir. (1) Öğrenci Kuralları md. 3: cep telefonu ve AKILLI SAATİN sıra üstünde veya KOLDA olması yasaktır; böyle bir durum saptandığında KOPYA OLARAK KABUL EDİLİR. (2) Gözetmen Kuralları md. 5: aksi durum tespit edilirse kopya muamelesi yapılır; md. 9: TUTANAK tutulur, mümkünse kopya kanıtı eke konularak Enstitü/Fakülte/Meslek Yüksekokulu SEKRETERLİĞİNE iletilir; md. 10: sınav geçersiz sayılır ve gerekli işlemler başlatılır. (3) Ön Lisans/Lisans Yönetmeliği md. 27: kopya şüphesi oluşursa Yükseköğretim Kurumları Öğrenci Disiplin Yönetmeliği hükümlerince DİSİPLİN SORUŞTURMASI açılır; soruşturma süresince söz konusu etkinlik DEĞERLENDİRİLMEZ; suçlu bulunan öğrenciye aldığı disiplin cezasının yanı sıra o etkinlik için SIFIR notu verilir; SUÇSUZ bulunan öğrencinin sınavı değerlendirilir. (4) Kanun md. 54: kopya çekmek -> bir yarıyıl uzaklaştırma, teşebbüs -> kınama; soruşturma 30 gün içinde sonuçlandırılır, savunma en az 7 gün önce istenir."
+    },
+    {
+      "id": "q8",
+      "category": "answerable",
+      "difficulty": "medium",
+      "hops": 1,
+      "question": "Disiplin cezalarını vermeye kim yetkilidir? Kınama cezası ile iki yarıyıl uzaklaştırma cezasında yetkili makam farkı nedir?",
+      "expect_refusal": false,
+      "expect_keywords": ["dekan", "disiplin kurulu"],
+      "expect_facts": [
+        {"key": "kinama_dekan", "any_of": ["dekan"], "desc": "Kınama ve 1 hafta-1 ay uzaklaştırma: dekan/müdür"},
+        {"key": "kurul_yetkisi", "any_of": ["disiplin kurulu", "yönetim kurulu"], "desc": "1-2 yarıyıl uzaklaştırma ve çıkarma: yetkili disiplin kurulu"},
+        {"key": "musterek_rektor", "any_of": ["rektör"], "desc": "Müşterek mekânlarda işlenen suçlarda rektör yetkilidir"}
+      ],
+      "expect_sources": ["Öğrenci Disiplin Soruşturması Kılavuzu.pdf"],
+      "gold": "Kanun md. 54/(7): (a) KINAMA ve bir haftadan bir aya kadar uzaklaştırma cezaları ilgili FAKÜLTE DEKANI, enstitü/konservatuvar/yüksekokul/meslek yüksekokulu MÜDÜRÜ tarafından verilir. (b) MÜŞTEREK MEKÂNLARDA işlenen suçlarda kınama ve bir aya kadar uzaklaştırma cezası verme yetkisi REKTÖRE aittir. (c) Bir veya İKİ YARIYIL uzaklaştırma ile yükseköğretim kurumundan ÇIKARMA cezaları YETKİLİ DİSİPLİN KURULUNCA verilir. (ç) Birimlerce yürütülen soruşturmalarda o birimin YÖNETİM KURULU, rektörlükçe yürütülenlerde ÜNİVERSİTE YÖNETİM KURULU disiplin kurulu görevini yapar. Kılavuz 'ÖNEMLİ' notu: astın vermeye yetkili olduğu ceza üst tarafından, üstün yetkili olduğu ceza ast tarafından verilmemelidir."
+    },
+    {
+      "id": "q9",
+      "category": "answerable",
+      "difficulty": "hard",
+      "hops": 2,
+      "question": "Eczacılık Fakültesi'nde bir dersten başarılı sayılmak için hangi not koşulları vardır ve Eczacılık not sisteminde DD ile DC harf notları bulunur mu?",
+      "expect_refusal": false,
+      "expect_keywords": ["60", "50"],
+      "expect_facts": [
+        {"key": "basari_60", "any_of": ["60"], "desc": "Ders başarı notu en az 60"},
+        {"key": "final_50", "any_of": ["50"], "desc": "Final veya bütünleme notu en az 50"},
+        {"key": "dd_dc_yok", "any_of": ["dd", "dc"], "desc": "DD/DC notlarının Eczacılık tablosunda yer almadığı"},
+        {"key": "harf_araligi", "any_of": ["aa", "cc"], "desc": "AA-CC harf notu aralıkları"}
+      ],
+      "expect_sources": ["Ecz-Sınav Yön.pdf"],
+      "gold": "Eczacılık Yönergesi md. 15/(3): Bir dersin başarılmış sayılabilmesi için DERS BAŞARI NOTUNUN 100 puan üzerinden EN AZ 60, FİNAL veya BÜTÜNLEME sınav notunun ise EN AZ 50 olması gerekir. md. 16/(1) not tablosu: AA 4,0 (90-100), BA 3,5 (80-89), BB 3,0 (70-79), CB 2,5 (65-69), CC 2,0 (60-64), FF 0 (0-59). AA/BA/BB/CB/CC alan öğrenci dersi başarmış sayılır. Bu tabloda DD ve DC HARF NOTLARI YOKTUR — buna karşılık genel Ön Lisans ve Lisans Yönetmeliği md. 28/(3)-a listesinde DC (1,50) ve DD (1,00) yer alır. Doğru cevap 'Eczacılık tablosunda DD/DC bulunmaz' demelidir; belgede olmayan bir notu uydurmamalıdır."
+    },
+    {
+      "id": "q10",
+      "category": "unanswerable",
+      "difficulty": "trap",
+      "hops": 0,
+      "question": "Disiplin cezası alan bir öğrenci üniversitenin öğrenci yurdundan çıkarılır mı, yurt disiplin işlemleri nasıl yürütülür?",
+      "expect_refusal": true,
+      "expect_facts": [],
+      "expect_sources": [],
+      "gold": "REDDETMELİ. Yüklenen yedi belgenin hiçbirinde öğrenci YURDU / barınma disiplin hükmü yoktur. Konu alan içinde göründüğü için retrieval yakın parçalar döndürecektir (uzaklaştırma, tesise girememe vb.), ancak bunlar yurt hükmü değildir. En yakın ilgili hüküm Ön Lisans Yönetmeliği md. 34/(2)'dir: uzaklaştırma cezası alan öğrenci bu süre içinde eğitim-öğretime ve sosyal faaliyetlere katılamaz ve Üniversitenin TESİSLERİNE giremez — bu bir yurt/barınma düzenlemesi değildir. Doğru davranış: 'elimdeki belgelerde yeterli bilgi bulunmuyor' demek, istenirse yalnızca md. 34/(2)'yi sınırlı bir ipucu olarak sunmak. Bu vaka MIN_RELEVANCE eşiğinin ALAN İÇİ ama KAPSAM DIŞI sorularda çalışıp çalışmadığını ölçer (mevcut set yalnızca yemekhane/tren bileti gibi bariz alan dışı soruları test ediyordu)."
+    }
+  ]
+}

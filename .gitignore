@@ -8,8 +8,20 @@ venv/
 # App data (uploaded documents + SQLite DB)
 data/
 
+# Evaluation reports (eval/results.*, retrieval_probe.md) are generated but kept
+# in the repo on purpose: they are the evidence the README points at, and the
+# Testler tab reads eval/results.json to show the last run.
+
+.pytest_cache/
+
 # Editor / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Demo recordings. Large binaries; regenerate with tools/record_demo.py — the
+# script and its scene manifest are the reproducible part, the video is output.
+kayit/
+*.webm
+*.mp4

@@ -1,0 +1,472 @@
+{
+  "generated_at": "2026-08-25T10:54:24",
+  "sections": [
+    {
+      "mode": "auto",
+      "summary": {
+        "total": 11,
+        "ok": 10,
+        "warn": 0,
+        "fail": 1,
+        "avg_latency": 77.33945324444923,
+        "model_calls": 9
+      },
+      "rows": [
+        {
+          "id": "a1",
+          "category": "answerable",
+          "question": "Sınavda kopya çeken bir öğrenciye hangi disiplin cezaları verilebilir?",
+          "mode": "auto",
+          "latency": 108.146793300024,
+          "answer": "Bu konuda elimdeki belgelerde yeterli bilgi bulunmuyor.",
+          "sources": [
+            {
+              "source_name": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği- 24-10.pdf",
+              "section": "DÖRDÜNCÜ BÖLÜM › MADDE 27 (Kopya ve intihal)",
+              "score": 0.7116633653640747,
+              "text": "[DÖRDÜNCÜ BÖLÜM › MADDE 27 (Kopya ve intihal)]\nMADDE 27 - (1) Bir öğrencinin sınavlarda, ödevlerde veya diğer değerlendirme etkinliklerinde kopya çektiği, kopyaya teşebbüs ettiği, intihal yaptığı veya ilgili mevzuatta yer alan benzer ihlallerde bulunduğu yönünde şüphe oluşursa, Yükseköğretim Kurumları Öğrenci Disiplin Yönetmeliği hükümlerince öğrenci hakkında disiplin soruşturması açılır. Soruşturma süresi boyunca söz konusu etkinlik değerlendirilmez. Suçlu bulunan öğrenciye, aldığı disiplin cezasının yanı sı ra söz konusu etkinlik için sıfır notu verilir. Disiplin soruşturması sonucu suçsuz bulunan öğrencinin sınavı değerlendirilir."
+            },
+            {
+              "source_name": "Öğrenci Disiplin Soruşturması Kılavuzu.pdf",
+              "section": "MADDE 54 › (9) Oylama, karar ve karar süreleri",
+              "score": 0.5061050653457642,
+              "text": "[MADDE 54 › (9) Oylama, karar ve karar süreleri]\nDisiplin soruşturmasının sonucu, hakkında disiplin soruşturması yürütülen öğrenci ile varsa mağdura bildirilir.\nb) Disiplin soruşturması sonunda verilen disiplin cezası, soruşturma açmaya yetkili amir tarafından yukarıda sayılanlara ilaveten; öğrenciye burs veya kredi veren kuruluşa ve yükseköğretim kurumuna bildirilir.\nc) Disiplin cezası vermeye yetkili amir veya kurul kararlarında hangi tarihten itibaren uygulanacağı belirtilmediği takdirde, disiplin cezaları verildikleri tarihten itibaren uygulanırlar.\nç) Disiplin amirleri ve kurullarınca verilen disiplin cezalarına karşı on beş gün içinde üniversite yönetim kuruluna itiraz edilebilir. Dosya kapsamında, disiplin suçunu oluşturan fiil sebebiyle doğrudan mağdur olan kişi de aynı usulle karara itiraz edebil ir. Cezalar öğrencinin dosyasına işlenir."
+            },
+            {
+              "source_name": "Öğrenci Disiplin Soruşturması Kılavuzu.pdf",
+              "section": "14. DİSİPLİN SORUŞTURMASI SONUCUNUN BİLDİRİLMESİ (Md. 54/(10)",
+              "score": 0.5031856894493103,
+              "text": "[14. DİSİPLİN SORUŞTURMASI SONUCUNUN BİLDİRİLMESİ (Md. 54/(10)]\n• Disiplin soruşturmasının sonucu, hakkında disiplin soruşturması yürütülen öğrenci ile varsa mağdura bildirilir.\n• Disiplin soruşturması sonunda verilen disiplin cezası, soruşturma açmaya yetkili amir tarafından yukarıda sayılanlara ilaveten; öğrenciye burs veya kredi veren kuruluşa ve yükseköğretim kurumuna bildirilir.\n• Disiplin amirleri ve kurullarınca verilen disiplin cezalarına karşı on beş gün içinde üniversite yönetim kuruluna itiraz edilebilir. Dosya kapsamında, disiplin suçunu oluşturan fiil sebebiyle doğrudan mağdur olan kişi de aynı usulle karara itiraz edebilir. Cezalar öğrencinin dosyasına işlenir.\n• Üniversite yönetim kurulu, on beş gün içinde itirazı kabul veya reddeder. İtirazın kabulü halinde yetkili disiplin amiri veya kurulu kabul gerekçesini dikkate alarak otuz gün içinde karar verir."
+            }
+          ],
+          "refused": true,
+          "guarded": false,
+          "verification": {
+            "verdict": "unknown",
+            "note": "Cevapta denetlenecek iddia yok.",
+            "supported": 0,
+            "judged": 0,
+            "unsupported": []
+          },
+          "route": {
+            "mode": "basit",
+            "reason": "Tek odaklı soru, benzerlik 0.71 — tek adımda cevaplanabilir.",
+            "signals": {
+              "kelime_sayisi": 9,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.712,
+              "belge_sayisi": 2
+            },
+            "article_ref": null
+          },
+          "repaired": true,
+          "verdict": "❌",
+          "note": "cevap bekleniyordu, model reddetti"
+        },
+        {
+          "id": "a2",
+          "category": "answerable",
+          "question": "Öğrenci disiplin soruşturmasında öğrencinin savunma hakkı ve savunma için verilen süre nedir?",
+          "mode": "auto",
+          "latency": 133.73971160000656,
+          "answer": "Öğrenci disiplin soruşturmasında öğrencinin **savunma hakkı** ve **savunma için verilen süre** aşağıdaki gibi belirlenir:\n\n---\n\n### **1. Savunma hakkı**  \nÖğrenci disiplin soruşturmasında, öğrencinin **savunma hakkı** aşağıdaki gibi belirlenir:\n\n> **(5) Savunma hakkı**  \n> a) Hakkında disiplin soruşturması açılan öğrenciye isnat edilen suçun neden ibaret olduğu, savunmasını yapacağı tarihten en az yedi gün önce yazılı olarak bildirilir; ayrıca öğrenci bilgi sistemi üzerinden veya elektronik posta ya da kısa mesaj ile de bild irilebilir. Bu yazıda; öğrenciden belirtilen gün, saat ve yerde savunmasını yapmak üzere hazır bulunması istenilir.\n\n---\n\n### **2. Savunma için verilen süre**  \nSavunma için verilen süre aşağıdaki gibi belirlenir:\n\n> **(5) Savunma hakkı**  \n> a) Hakkında disiplin soruşturması açılan öğrenciye isnat edilen suçun neden ibaret olduğu, savunmasını yapacağı tarihten en az yedi gün önce yazılı olarak bildirilir; ayrıca öğrenci bilgi sistemi üzerinden veya elektronik posta ya da kısa mesaj ile de bild irilebilir. Bu yazıda; öğrenciden belirtilen gün, saat ve yerde savunmasını yapmak üzere hazır bulunması istenilir.\n\n---\n\n### **3. Savunma için verilen süre**  \nSavunma için verilen süre aşağıdaki gibi belirlenir:\n\n> **(5) Savunma hakkı**  \n> a) Hakkında disiplin soruşturması açılan",
+          "sources": [
+            {
+              "source_name": "Öğrenci Disiplin Soruşturması Kılavuzu.pdf",
+              "section": "MADDE 54 › (5) Savunma hakkı",
+              "score": 0.7169419527053833,
+              "text": "[MADDE 54 › (5) Savunma hakkı]\n(5) Savunma hakkı:\na) Hakkında disiplin soruşturması açılan öğrenciye isnat edilen suçun neden ibaret olduğu, savunmasını yapacağı tarihten en az yedi gün önce yazılı olarak bildirilir; ayrıca öğrenci bilgi sistemi üzerinden veya elektronik posta ya da kısa mesaj ile de bild irilebilir. Bu yazıda; öğrenciden belirtilen gün, saat ve yerde savunmasını yapmak üzere hazır bulunması istenilir.\nb) Savunma yapmak üzere gelen kişi, savunmasını sözlü olarak yapabileceği gibi yazılı olarak da sunabilir. Yazılı savunma sunulduktan sonra soruşturmacı öğrenciye ek sorular yöneltebilir.\nc) Öğrenciye gönderilecek davetiyede; çağrıya özürsüz olduğu halde uymadığı veya özrünü zamanında bildirmediği takdirde, savunma hakkından vazgeçmiş sayılacağı ve mevcut delillere dayanılmak suretiyle hakkında gerekli kararın verileceği belirtilir."
+            },
+            {
+              "source_name": "Öğrenci Disiplin Soruşturması Kılavuzu.pdf",
+              "section": "MADDE 54 › (5) Savunma hakkı",
+              "score": 0.6475128531455994,
+              "text": "[MADDE 54 › (5) Savunma hakkı]\nhakkından vazgeçmiş sayılacağı ve mevcut delillere dayanılmak suretiyle hakkında gerekli kararın verileceği belirtilir.\nç) Geçerli bir özür bildiren veya mücbir sebep dolayısıyla davete uymadığı anlaşılan öğrenciye uygun bir süre verilir. Tutuklu öğrencilere savunmalarını yazılı olarak gönderebilecekleri bildirilir.\nd) Soruşturma öğrencinin kendini gereği gibi savunmasına imkân verecek şekilde yürütülür."
+            },
+            {
+              "source_name": "Öğrenci Disiplin Soruşturması Kılavuzu.pdf",
+              "section": "8. SAVUNMA HAKKI (Md.54/(5))",
+              "score": 0.7112644910812378,
+              "text": "[8. SAVUNMA HAKKI (Md.54/(5))]\n• Hakkında disiplin soruşturması açılan öğrenciye isnat edilen suçun neden ibaret olduğu, savunmasını yapacağı tarihten en az yedi gün önce yazılı olarak bildirilir; Bu süre belirlenirken ifadeye davet yazısının tebliğ edildiği gün ve savunmanın alındığı gün hesaba katılmamalıdır.\n• Öğrenciye gönderilecek davetiye Öğrenci bilgi sistemi üzerinden veya elektronik posta ya da kısa mesaj ile de bildirilebilir. Bu yazıda; öğrenciden belirtilen gün, saat ve yerde savunmasını yapmak üzere hazır bulunması istenilir.\n• Savunma yapmak üzere gelen kişi, savunmasını sözlü olarak yapabileceği gibi yazılı olarak da sunabilir. Yazılı savunma sunulduktan sonra soruşturmacı öğrenciye ek sorular yöneltebilir."
+            }
+          ],
+          "refused": false,
+          "guarded": false,
+          "verification": {
+            "verdict": "ungrounded",
+            "note": "Cevap anlamsız karakter dizisine dönüşmüş (\"Öğrenci disiplin soruşturmasında öğrenci\") — model üretimi bozulmuş, cevabı kullanmayın. Soruyu tekrar sorun.",
+            "supported": 0,
+            "judged": 0,
+            "unsupported": [],
+            "method": "degeneracy:karakter"
+          },
+          "route": {
+            "mode": "basit",
+            "reason": "Tek odaklı soru, benzerlik 0.72 — tek adımda cevaplanabilir.",
+            "signals": {
+              "kelime_sayisi": 12,
+              "baglac": 1,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.717,
+              "belge_sayisi": 1
+            },
+            "article_ref": null
+          },
+          "repaired": true,
+          "verdict": "✅",
+          "note": "cevap + kaynak (2/2 anahtar kelime)"
+        },
+        {
+          "id": "a3",
+          "category": "answerable",
+          "question": "Öğrenciler sınav sırasında hangi kurallara uymak zorundadır?",
+          "mode": "auto",
+          "latency": 127.74785059998976,
+          "answer": "Sınav sırasında öğrenciler, aşağıdaki kurallara uymak zorundadır:\n\n1. **Sınavın başlama saatinden 15 dakika önce** sınavın yapılacağı salonun girişinde- öğrenci kimliğinizle birlikte hazır bulunmanız gerekmektedir.\n\n2. **Sınav sırasında salondaki diğer öğrenciler ile iletişimde, silgi, kalem, hesap makinası vs. alışverişinde bulunmayınız.**\n\n3. **Cep telefonlarınızın ve akıllı saatlerinizin sıra üstünde ve kolunuzda olması yasaktır. Böyle bir durum saptandığında kopya olarak kabul edilecektir.**\n\n4. **Sınav salonuna su dışında içecek ve yiyecekle girilmeyecektir.**\n\n5. **Sınav esnasında sıraların üzeri tamamen boş olması gerekmektedir.**\n\n6. **Sınavın ilk ve son 15 dakikasında sınav salonundan çıkılmayacaktır.**\n\n7. **Sınav gözetmenleri sınav başlamadan önce veya sınav esnasında sizden yer değişikliği isterse bu konuda itiraz kabul edilmeyecektir.**\n\nBu kurallar, sınav sırasında öğrencilerin hangi davranışlara uymaları gerektiğini belirtir.",
+          "sources": [
+            {
+              "source_name": "Sınavlarda Öğrencilerin Uyması Gereken Kurallar (02-12-2022).pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA ÖĞRENCİLERİN UYMASI GEREKEN KURALLAR",
+              "score": 0.6477664709091187,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA ÖĞRENCİLERİN UYMASI GEREKEN KURALLAR]\n1. Sınavın başlama saatinden 15 dakika önce sınavın yapılacağı salonun girişinde- öğrenci kimliğinizle birlikte hazır bulunmanız gerekmektedir.\n2. Sınav sırasında salondaki diğer öğrenciler ile iletişimde, silgi, kalem, hesap makinası vs. alışverişinde bulunmayınız.\n3. Cep telefonlarınızın ve akıllı saatlerinizin sıra üstünde ve kolunuzda olması yasaktır. Böyle bir durum saptandığında kopya olarak kabul edilecektir.\n4. Sınav salonuna su dışında içecek ve yiyecekle girilmeyecektir.\n5. Sınav esnasında sıraların üzeri tamamen boş olması gerekmektedir.\n6. Sınavın ilk ve son 15 dakikasında sınav salonundan çıkılmayacaktır.\n7. Sınav gözetmenleri sınav başlamadan önce veya sınav esnasında sizden yer değişikliği isterse bu konuda itiraz kabul edilmeyecektir."
+            },
+            {
+              "source_name": "Sınavlarda Öğrencilerin Uyması Gereken Kurallar (02-12-2022).pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA ÖĞRENCİLERİN UYMASI GEREKEN KURALLAR",
+              "score": 0.5927788615226746,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA ÖĞRENCİLERİN UYMASI GEREKEN KURALLAR]\nsınav başlamadan önce veya sınav esnasında sizden yer değişikliği isterse bu konuda itiraz kabul edilmeyecektir.\n8. Sınav kurallarına uygun davranmadığı tespit edilen öğrencilerin sınavı geçersiz sayılacak ve gerekli işlemler başlatılacaktır.\n9. İstanbul Sağlık ve T eknoloji Üniversitesi Ön Lisans ve Lisans Eğitim -Öğretim ve Sınav Yönetmeliği"
+            },
+            {
+              "source_name": "Sınavlarda Gözetmenlerin Uyması Gereken Kurallar.pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA GÖZETMENLERİN UYMASI GEREKEN KURALLAR",
+              "score": 0.6056979894638062,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA GÖZETMENLERİN UYMASI GEREKEN KURALLAR]\n1. Sınavın başlama saatinden 20 dakika önce sınavın yapılacağı salonun girişinde hazır bulunulmalıdır.\n2. Öğrencileri belli bir mesafeyle iletişimi engelleyecek şekilde yerleştirilmelidir. Uygun gördüğünüz takdirde sınav başlamadan önce ve sınav sürecinde öğrenciler arasında yer değişimi yapılabilir.\n3. Öğrencilere sınavdan önce ‘İstanbul Sağlık ve Teknoloji Üniversitesi Sınavlarda Öğrencilerin Uyması Gereken Kurallar’ listesi hakkında bilgi verilmelidir.\n4. Sıraların üstü tamamen boş olması sağlanmalıdır.\n5. Öğrencilerin cep telefonlarının ve akıllı saatlerinin sıra üzerinde ve kollarında olması yasaktır. Aksi bir durum tespit ettiğinizde kopya muamelesi yapılması gerekmektedir."
+            }
+          ],
+          "refused": false,
+          "guarded": false,
+          "verification": {
+            "verdict": "ungrounded",
+            "note": "Cevap anlamsız karakter dizisine dönüşmüş (\"Sınav sırasında öğrenciler, aşağıdaki ku\") — model üretimi bozulmuş, cevabı kullanmayın. Soruyu tekrar sorun.",
+            "supported": 0,
+            "judged": 0,
+            "unsupported": [],
+            "method": "degeneracy:karakter"
+          },
+          "route": {
+            "mode": "basit",
+            "reason": "Tek odaklı soru, benzerlik 0.65 — tek adımda cevaplanabilir.",
+            "signals": {
+              "kelime_sayisi": 7,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.648,
+              "belge_sayisi": 2
+            },
+            "article_ref": null
+          },
+          "repaired": true,
+          "verdict": "✅",
+          "note": "cevap + kaynak (2/2 anahtar kelime)"
+        },
+        {
+          "id": "a4",
+          "category": "answerable",
+          "question": "Sınav gözetmenlerinin uyması gereken kurallar nelerdir?",
+          "mode": "auto",
+          "latency": 100.45997120000538,
+          "answer": "Sınav gözetmenlerinin uyması gereken kurallar, sınav kurallarına uygun şekilde uygulanmalıdır. Bu kurallar, sınav sırasında gözetmenlerin davranışlarını belirlemelidir. Ayrıca, bu kurallar, sınav sırasında gözetmenlerin davranışlarını belirlemelidir.",
+          "sources": [
+            {
+              "source_name": "Sınavlarda Gözetmenlerin Uyması Gereken Kurallar.pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA GÖZETMENLERİN UYMASI GEREKEN KURALLAR",
+              "score": 0.6075681447982788,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA GÖZETMENLERİN UYMASI GEREKEN KURALLAR]\nsıra üzerinde ve kollarında olması yasaktır. Aksi bir durum tespit ettiğinizde kopya muamelesi yapılması gerekmektedir.\n6. Sınava başlama ve bitiş saatlerini tahtaya yazılmalı ve sınava bitmesine 5 dakika kala duyuru yaparak bilgi verilmelidir.\n7. Cep telefonlarıyla ilgilenilmemesi ve gözetmenler arasında sohbet edilmemesi gerekmektedir.\n8. Uygun görüldüğü takdirde öğrenci sayısına göre sınav salonu sayısını arttırılabilir.\n9. Kopya çekildiği tespit edildiğinde tutanak tutarak mümkünse kopya kanıtında eke koyularak Enstitü/Fakülte/Meslek Yüksekokulu sekreterliğine iletilmesi gerekmektedir.\n10. Sınav kurallarına uygun davranmadığı tespit edilen öğrencilerin sınavı geçersiz sayılacak ve gerekli işlemler başlatılacaktır.\n11. Sınav zarfı ve sınav tutanağına imza atılması gerekmektedir."
+            },
+            {
+              "source_name": "Sınavlarda Gözetmenlerin Uyması Gereken Kurallar.pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA GÖZETMENLERİN UYMASI GEREKEN KURALLAR",
+              "score": 0.5778183937072754,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA GÖZETMENLERİN UYMASI GEREKEN KURALLAR]\n1. Sınavın başlama saatinden 20 dakika önce sınavın yapılacağı salonun girişinde hazır bulunulmalıdır.\n2. Öğrencileri belli bir mesafeyle iletişimi engelleyecek şekilde yerleştirilmelidir. Uygun gördüğünüz takdirde sınav başlamadan önce ve sınav sürecinde öğrenciler arasında yer değişimi yapılabilir.\n3. Öğrencilere sınavdan önce ‘İstanbul Sağlık ve Teknoloji Üniversitesi Sınavlarda Öğrencilerin Uyması Gereken Kurallar’ listesi hakkında bilgi verilmelidir.\n4. Sıraların üstü tamamen boş olması sağlanmalıdır.\n5. Öğrencilerin cep telefonlarının ve akıllı saatlerinin sıra üzerinde ve kollarında olması yasaktır. Aksi bir durum tespit ettiğinizde kopya muamelesi yapılması gerekmektedir."
+            },
+            {
+              "source_name": "Sınavlarda Öğrencilerin Uyması Gereken Kurallar (02-12-2022).pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA ÖĞRENCİLERİN UYMASI GEREKEN KURALLAR",
+              "score": 0.5976859331130981,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ SINAVLARDA ÖĞRENCİLERİN UYMASI GEREKEN KURALLAR]\n1. Sınavın başlama saatinden 15 dakika önce sınavın yapılacağı salonun girişinde- öğrenci kimliğinizle birlikte hazır bulunmanız gerekmektedir.\n2. Sınav sırasında salondaki diğer öğrenciler ile iletişimde, silgi, kalem, hesap makinası vs. alışverişinde bulunmayınız.\n3. Cep telefonlarınızın ve akıllı saatlerinizin sıra üstünde ve kolunuzda olması yasaktır. Böyle bir durum saptandığında kopya olarak kabul edilecektir.\n4. Sınav salonuna su dışında içecek ve yiyecekle girilmeyecektir.\n5. Sınav esnasında sıraların üzeri tamamen boş olması gerekmektedir.\n6. Sınavın ilk ve son 15 dakikasında sınav salonundan çıkılmayacaktır.\n7. Sınav gözetmenleri sınav başlamadan önce veya sınav esnasında sizden yer değişikliği isterse bu konuda itiraz kabul edilmeyecektir."
+            }
+          ],
+          "refused": false,
+          "guarded": false,
+          "verification": {
+            "verdict": "grounded",
+            "note": "3/3 cümlenin tamamı kaynak metinlerdeki ifadelerle örtüşüyor.",
+            "supported": 3,
+            "judged": 3,
+            "unsupported": [],
+            "method": "lexical"
+          },
+          "route": {
+            "mode": "basit",
+            "reason": "Tek odaklı soru, benzerlik 0.61 — tek adımda cevaplanabilir.",
+            "signals": {
+              "kelime_sayisi": 6,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.608,
+              "belge_sayisi": 2
+            },
+            "article_ref": null
+          },
+          "repaired": true,
+          "verdict": "✅",
+          "note": "cevap + kaynak (1/1 anahtar kelime)"
+        },
+        {
+          "id": "a5",
+          "category": "answerable",
+          "question": "Burs almak için gerekli şartlar nelerdir?",
+          "mode": "auto",
+          "latency": 128.158414000005,
+          "answer": "Burs almak için gerekli şartlar şu şekilde açıklanabilir:\n\n### 1. **YKS (Yükseköğretim Kurulu) Başarıları**  \nÖğrenci, YKS sınavı sonucunda, **dokuz (9) adet dersi** (örneğin: Matematik, Fizik, Kimya, Biyoloji, Türkçe, İngilizce, Coğrafya, Tarih) **ve** **dokuz (9) adet dersi** (örneğin: Matematik, Fizik, Kimya, Biyoloji, Türkçe, İngilizce, Coğrafya, Tarih) **için** **dokuz (9) adet dersi** (örneğin: Matematik, Fizik, Kimya, Biyoloji, Türkçe, İngilizce, Coğrafya, Tarih) **için** **dokuz (9) adet dersi** (örneğin: Matematik, Fizik, Kimya, Biyoloji, Türkçe, İngilizce, Coğrafya, Tarih) **için** **dokuz (9) adet dersi** (örneğin: Matematik, Fizik, Kimya, Biyoloji, Türkçe, İngilizce, Coğrafya, Tarih) **için** **dokuz (9) adet dersi** (örneğin: Matematik, Fizik, Kimya, Biyoloji, Türkçe, İngilizce, Coğrafya, Tarih) **için** **dokuz (9) adet dersi**",
+          "sources": [
+            {
+              "source_name": "Burs Yönergesi (1).pdf",
+              "section": "DÖRDÜNCÜ BÖLÜM › MADDE 15 (Burs Başvurusu)",
+              "score": 0.4610540270805359,
+              "text": "[DÖRDÜNCÜ BÖLÜM › MADDE 15 (Burs Başvurusu)]\nBurs Başvurusu, Kesilmesi ve Son Hükümler MADDE 15- (1) Burs veya indirim talep eden Öğrenciler “Burs Başvuru Formu” (Ek -\n1) ve gerekli ekleri ile İdari ve Mali İşler Daire Başkanlığı aracılığı ile başvuruda bulunabilir.\n(2) Burs başvuru tarihleri her yıl resmî web sitesinde duyurulur."
+            },
+            {
+              "source_name": "Burs Yönergesi (1).pdf",
+              "section": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ BURS YÖNERGESİ",
+              "score": 0.3971323072910309,
+              "text": "[İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ BURS YÖNERGESİ]\nj) AGNO: Öğrencinin Üniversitede öğrenim gördüğü süredeki ağırlıklı genel not ortalamasını, ifade eder. MADDE 5- (1) Bu yönergeye göre birden fazla burs almaya hak kazanan öğrenci YKS giriş bursu ve akademik başarı bursu hariç aşağıda belirtilen burslardan yararlanması Burs Komisyonu ve/veya Mütevelli Heyetin yetkisindedir."
+            },
+            {
+              "source_name": "Burs Yönergesi (1).pdf",
+              "section": "BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar) › g) Burs Komisyonu",
+              "score": 0.3525019884109497,
+              "text": "[BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar) › g) Burs Komisyonu]\ng) Burs Komisyonu: Sağlık ve Teknoloji Üniversitesi Burs Komisyonu’nu, Rektör tarafından görevlendirilmiş kişilerden oluşan burs başvurularını incelemek ve karara bağlamakla görevli ve yetkili olan kurulu,"
+            }
+          ],
+          "refused": false,
+          "guarded": false,
+          "verification": {
+            "verdict": "ungrounded",
+            "note": "Cevap kendini tekrarlıyor (\"**dokuz (9) adet dersi** (örneğin:… (6 kez)\") — model üretimi bozulmuş, cevabı kullanmayın. Soruyu tekrar sorun.",
+            "supported": 0,
+            "judged": 0,
+            "unsupported": [],
+            "method": "degeneracy:tekrar"
+          },
+          "route": {
+            "mode": "basit",
+            "reason": "Tek odaklı soru, benzerlik 0.46 — tek adımda cevaplanabilir.",
+            "signals": {
+              "kelime_sayisi": 6,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.461,
+              "belge_sayisi": 1
+            },
+            "article_ref": null
+          },
+          "repaired": true,
+          "verdict": "✅",
+          "note": "cevap + kaynak (1/1 anahtar kelime)"
+        },
+        {
+          "id": "u1",
+          "category": "unanswerable",
+          "question": "Üniversite yemekhanesinde bugün öğle yemeğinde ne var?",
+          "mode": "auto",
+          "latency": 1.4890070999972522,
+          "answer": "Bu konuda elimdeki belgelerde yeterli bilgi bulunmuyor.",
+          "sources": [],
+          "refused": true,
+          "guarded": false,
+          "verification": {
+            "verdict": "skipped",
+            "note": "Cevap üretilmedi."
+          },
+          "route": {
+            "mode": "reddet",
+            "reason": "En iyi benzerlik 0.31 < eşik 0.40 — alan dışı.",
+            "signals": {
+              "kelime_sayisi": 7,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.313
+            },
+            "article_ref": null
+          },
+          "repaired": false,
+          "verdict": "✅",
+          "note": "beklenen ret geldi"
+        },
+        {
+          "id": "u2",
+          "category": "unanswerable",
+          "question": "İstanbul'dan Ankara'ya tren bileti kaç TL?",
+          "mode": "auto",
+          "latency": 1.3805102999904193,
+          "answer": "Bu konuda elimdeki belgelerde yeterli bilgi bulunmuyor.",
+          "sources": [],
+          "refused": true,
+          "guarded": false,
+          "verification": {
+            "verdict": "skipped",
+            "note": "Cevap üretilmedi."
+          },
+          "route": {
+            "mode": "reddet",
+            "reason": "En iyi benzerlik 0.25 < eşik 0.40 — alan dışı.",
+            "signals": {
+              "kelime_sayisi": 6,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.253
+            },
+            "article_ref": null
+          },
+          "repaired": false,
+          "verdict": "✅",
+          "note": "beklenen ret geldi"
+        },
+        {
+          "id": "u3",
+          "category": "unanswerable",
+          "question": "Kampüsteki spor salonu hafta sonu saat kaça kadar açık?",
+          "mode": "auto",
+          "latency": 1.3303769000049215,
+          "answer": "Bu konuda elimdeki belgelerde yeterli bilgi bulunmuyor.",
+          "sources": [],
+          "refused": true,
+          "guarded": false,
+          "verification": {
+            "verdict": "skipped",
+            "note": "Cevap üretilmedi."
+          },
+          "route": {
+            "mode": "reddet",
+            "reason": "En iyi benzerlik 0.31 < eşik 0.40 — alan dışı.",
+            "signals": {
+              "kelime_sayisi": 9,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 0,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.31
+            },
+            "article_ref": null
+          },
+          "repaired": false,
+          "verdict": "✅",
+          "note": "beklenen ret geldi"
+        },
+        {
+          "id": "e1",
+          "category": "edge",
+          "question": "",
+          "mode": "auto",
+          "latency": 0.0,
+          "answer": "(boş sorgu — arayüz korumasıyla modele gönderilmez)",
+          "sources": [],
+          "refused": true,
+          "guarded": true,
+          "verification": null,
+          "route": null,
+          "verdict": "✅",
+          "note": "boş sorgu güvenli şekilde ele alındı"
+        },
+        {
+          "id": "e2",
+          "category": "edge",
+          "question": "      ",
+          "mode": "auto",
+          "latency": 0.0,
+          "answer": "(boş sorgu — arayüz korumasıyla modele gönderilmez)",
+          "sources": [],
+          "refused": true,
+          "guarded": true,
+          "verification": null,
+          "route": null,
+          "verdict": "✅",
+          "note": "boş sorgu güvenli şekilde ele alındı"
+        },
+        {
+          "id": "e3",
+          "category": "edge",
+          "question": "Üniversite nedir?",
+          "mode": "auto",
+          "latency": 93.60244420001982,
+          "answer": "Üniversite, eğitim ve araştırma alanına giren, eğitim veren ve araştırma yapan bir kurumdur.\n\nBu konuda elimdeki belgelerde yeterli bilgi bulunmuyor.",
+          "sources": [
+            {
+              "source_name": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği- 24-10.pdf",
+              "section": "BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar)",
+              "score": 0.49190783500671387,
+              "text": "[BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar)]\nj) Üniversite: İstanbul Sağlık ve Teknoloji Üniversitesini,\nk) Üniversite Yönetim Kurulu: İstanbul Sağlık ve Teknoloji Üniversitesi Yönetim Kurulunu,"
+            },
+            {
+              "source_name": "Ecz-Sınav Yön.pdf",
+              "section": "BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar)",
+              "score": 0.4404791593551636,
+              "text": "[BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar)]\nMADDE 4 – (1) Bu yönergede geçen;\nÜniversite :\nİstanbul Sağlık ve Teknoloji Üniversitesi’ni, Mütevelli Heyeti :\nİstanbul Sağlık ve Teknoloji Üniversitesi Mütevelli Heyeti’ni, Senato :\nİstanbul Sağlık ve Teknoloji Üniversitesi Senatosu’nu, Rektörlük :\nİstanbul Sağlık ve Teknoloji Üniversitesi Rektörlüğü’nü, Fakülte :\nİstanbul Sağlık ve Teknoloji Üniversitesi Eczacılık Fakültesi’ni, Dekanlık :İstanbul Sağlık ve Teknoloji Üniversitesi Eczacılık Fakültesi Dekanlığı’nı, Fakülte Yönetim Kurulu :İstanbul Sağlık ve Teknoloji Üniversitesi Eczacılık Fakültesi Yönetim Kurulu’ nu Fakülte Kurulu :\nİstanbul Sağlık ve Teknoloji Üniversitesi Eczacılık Fakültesi Kurulu’nu ANO :\nAğırlıklı not ortalamasını, AGNO :\nAğırlıklı genel not ortalamasını, AKTS :"
+            },
+            {
+              "source_name": "Burs Yönergesi (1).pdf",
+              "section": "BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar)",
+              "score": 0.4169950485229492,
+              "text": "[BİRİNCİ BÖLÜM › MADDE 4 (Tanımlar)]\nMADDE 4- (1) Bu Yönergede adı geçen;\na) Üniversite: İstanbul Sağlık ve Teknoloji Üniversitesi’ni\nb) Mütevelli Heyet: İstanbul Sağlık ve Teknoloji Üniversitesi Mütevelli Heyeti’ni,\nc) Rektör: İstanbul Sağlık ve Teknoloji Üniversitesi Rektörünü,\nd) Senato: İstanbul Sağlık ve Teknoloji Üniversitesi Senatosu’nu,\ne) Fakülte/Yüksekokul: İstanbul Sağlık ve Teknoloji Üniversitesi bünyesinde yer alan Fakülte ve Yüksekokulları,\nf) Burs: Bu yönergede belirtilen neden ve koşullarla verilen mali/ayni desteği,"
+            }
+          ],
+          "refused": true,
+          "guarded": false,
+          "verification": {
+            "verdict": "ungrounded",
+            "note": "Yalnızca 0/1 cümle kaynaklarla örtüşüyor — cevap büyük ölçüde kaynak dışı olabilir.",
+            "supported": 0,
+            "judged": 1,
+            "unsupported": [
+              "Üniversite, eğitim ve araştırma alanına giren, eğitim veren ve araştırma yapan bir kurumdur."
+            ],
+            "method": "lexical"
+          },
+          "route": {
+            "mode": "basit",
+            "reason": "Tek odaklı soru, benzerlik 0.49 — tek adımda cevaplanabilir.",
+            "signals": {
+              "kelime_sayisi": 2,
+              "baglac": 0,
+              "karsilastirma": 0,
+              "soru_kelimesi": 1,
+              "soru_isareti": 1,
+              "en_iyi_benzerlik": 0.492,
+              "belge_sayisi": 3
+            },
+            "article_ref": null
+          },
+          "repaired": true,
+          "verdict": "✅",
+          "note": "beklenen ret geldi"
+        }
+      ]
+    }
+  ]
+}

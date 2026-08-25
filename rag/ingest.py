@@ -1,16 +1,19 @@
 """Ingest a single uploaded file: extract text -> chunk -> embed -> store.
 
 Idempotent: the same file content (by SHA-256 hash) is never ingested twice.
+Chunking is structure-aware — see `rag.chunking` for why that matters here.
 """
 from __future__ import annotations
 
 import hashlib
+import tempfile
 from pathlib import Path
 
 from pypdf import PdfReader
 
-from . import store
-from .config import CHUNK_OVERLAP, CHUNK_SIZE, DOCUMENTS_DIR
+from . import retrieve, store
+from .chunking import chunk_document
+from .config import DOCUMENTS_DIR
 
 
 def _file_hash(data: bytes) -> str:
@@ -28,35 +31,41 @@ def _extract_text(path: Path) -> str:
     raise ValueError(f"Unsupported file type: {suffix}")
 
 
-def _chunk_text(text: str) -> list[str]:
-    """Split text into ~CHUNK_SIZE character pieces, preferring paragraph boundaries.
+def _is_scanned_pdf(path: Path) -> bool:
+    """True when a PDF carries page images but no embedded fonts.
 
-    Consecutive chunks share CHUNK_OVERLAP characters so context isn't lost at the seams.
+    Such a file is a scan: pypdf finds nothing to extract and the document would
+    otherwise be dropped without a word. Telling the two cases apart matters
+    because the fix is different — a scan needs OCR, an empty file needs replacing.
     """
-    paragraphs = [p.strip() for p in text.split("\n") if p.strip()]
-    chunks: list[str] = []
-    current = ""
+    if path.suffix.lower() != ".pdf":
+        return False
+    try:
+        reader = PdfReader(str(path))
+    except Exception:  # noqa: BLE001 - unreadable file is reported by the caller
+        return False
+    has_image = has_font = False
+    for page in reader.pages:
+        resources = page.get("/Resources") or {}
+        if resources.get("/Font"):
+            has_font = True
+        xobjects = resources.get("/XObject")
+        if xobjects and any(
+            ref.get_object().get("/Subtype") == "/Image"
+            for ref in xobjects.get_object().values()
+        ):
+            has_image = True
+    return has_image and not has_font
 
-    for para in paragraphs:
-        if len(current) + len(para) + 1 <= CHUNK_SIZE:
-            current = f"{current}\n{para}".strip()
-            continue
 
-        if current:
-            chunks.append(current)
-            tail = current[-CHUNK_OVERLAP:] if CHUNK_OVERLAP > 0 else ""
-            current = f"{tail}\n{para}".strip()
-        else:
-            current = para
+def _chunk_text(text: str) -> list[str]:
+    """Chunk texts of `text`, without the section metadata.
 
-        # A single paragraph longer than CHUNK_SIZE: hard-split it.
-        while len(current) > CHUNK_SIZE:
-            chunks.append(current[:CHUNK_SIZE])
-            current = current[CHUNK_SIZE - CHUNK_OVERLAP:]
-
-    if current.strip():
-        chunks.append(current.strip())
-    return chunks
+    Kept as a thin wrapper because it is the shape the tests and the plan matrix
+    refer to; `rag.chunking.chunk_document` is the real implementation and the
+    one `ingest_file` uses, since it also returns each chunk's section.
+    """
+    return [c.text for c in chunk_document(text)]
 
 
 def ingest_file(uploaded_name: str, data: bytes, foundry_client, source_name: str | None = None) -> dict:
@@ -68,26 +77,52 @@ def ingest_file(uploaded_name: str, data: bytes, foundry_client, source_name: st
     if store.document_exists(file_hash):
         return {"status": "skipped", "reason": "already_ingested", "filename": uploaded_name}
 
-    # Keep the original file on disk (lets us re-chunk later if needed).
     safe_name = Path(uploaded_name).name
-    dest = DOCUMENTS_DIR / safe_name
-    dest.write_bytes(data)
 
-    text = _extract_text(dest)
-    if not text.strip():
-        return {"status": "failed", "reason": "no_text_extracted", "filename": uploaded_name}
+    # Extract from a scratch copy first. A file that turns out to be unreadable
+    # must not be left in data/documents/, where the eval harness would pick it
+    # up on every run and re-fail on it.
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp) / safe_name
+        staged.write_bytes(data)
+        text = _extract_text(staged)
+        if not text.strip():
+            scanned = _is_scanned_pdf(staged)
+            return {
+                "status": "failed",
+                "reason": "scanned_pdf_needs_ocr" if scanned else "no_text_extracted",
+                "detail": (
+                    "PDF taranmış görüntüden oluşuyor (gömülü yazı katmanı yok), metin "
+                    "çıkarılamaz. Belgenin metin tabanlı sürümünü yükleyin ya da önce OCR uygulayın."
+                    if scanned else
+                    "Dosyadan hiç metin çıkarılamadı (boş ya da okunamayan içerik)."
+                ),
+                "filename": uploaded_name,
+            }
 
-    pieces = _chunk_text(text)
-    embeddings = foundry_client.embed(pieces)
+    pieces = chunk_document(text)
+    if not pieces:
+        return {
+            "status": "failed",
+            "reason": "no_chunks",
+            "detail": "Metin çıkarıldı ama anlamlı bir parçaya bölünemedi.",
+            "filename": uploaded_name,
+        }
 
-    chunks = [
-        {"ordinal": i, "section": None, "text": piece, "embedding": emb}
-        for i, (piece, emb) in enumerate(zip(pieces, embeddings))
-    ]
+    embeddings = foundry_client.embed([c.text for c in pieces])
+
+    # Only now is the document known-good: keep the original so it can be
+    # re-chunked later without asking the user to upload it again.
+    (DOCUMENTS_DIR / safe_name).write_bytes(data)
+
     store.add_document(
         filename=safe_name,
         source_name=source_name or safe_name,
         file_hash=file_hash,
-        chunks=chunks,
+        chunks=[
+            {"ordinal": c.ordinal, "section": c.section, "text": c.text, "embedding": emb}
+            for c, emb in zip(pieces, embeddings)
+        ],
     )
-    return {"status": "ingested", "filename": uploaded_name, "chunks": len(chunks)}
+    retrieve.reset_cache()  # the corpus changed; drop the cached scoring index
+    return {"status": "ingested", "filename": uploaded_name, "chunks": len(pieces)}

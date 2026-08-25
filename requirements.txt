@@ -7,3 +7,7 @@ openai
 streamlit
 pypdf
 numpy
+
+# --- UI enhancements (optional; the app degrades gracefully if missing) ---
+st-annotated-text   # highlighted query terms inside source citations
+streamlit-lottie    # optional animations (drop local JSON into assets/lottie/)

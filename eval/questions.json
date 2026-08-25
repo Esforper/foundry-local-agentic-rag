@@ -1,0 +1,79 @@
+{
+  "_comment": "Phase 3 functional test set. Categories: answerable (covered by the ingested disciplinary docs), unanswerable (out of domain -> the assistant should refuse), edge (empty / very general input). Trim or extend freely.",
+  "cases": [
+    {
+      "id": "a1",
+      "category": "answerable",
+      "question": "Sınavda kopya çeken bir öğrenciye hangi disiplin cezaları verilebilir?",
+      "expect_refusal": false,
+      "expect_keywords": ["ceza", "kopya"]
+    },
+    {
+      "id": "a2",
+      "category": "answerable",
+      "question": "Öğrenci disiplin soruşturmasında öğrencinin savunma hakkı ve savunma için verilen süre nedir?",
+      "expect_refusal": false,
+      "expect_keywords": ["savunma", "süre"]
+    },
+    {
+      "id": "a3",
+      "category": "answerable",
+      "question": "Öğrenciler sınav sırasında hangi kurallara uymak zorundadır?",
+      "expect_refusal": false,
+      "expect_keywords": ["sınav", "kural"]
+    },
+    {
+      "id": "a4",
+      "category": "answerable",
+      "question": "Sınav gözetmenlerinin uyması gereken kurallar nelerdir?",
+      "expect_refusal": false,
+      "expect_keywords": ["gözetmen"]
+    },
+    {
+      "id": "a5",
+      "category": "answerable",
+      "question": "Burs almak için gerekli şartlar nelerdir?",
+      "expect_refusal": false,
+      "expect_keywords": ["burs"]
+    },
+    {
+      "id": "u1",
+      "category": "unanswerable",
+      "question": "Üniversite yemekhanesinde bugün öğle yemeğinde ne var?",
+      "expect_refusal": true
+    },
+    {
+      "id": "u2",
+      "category": "unanswerable",
+      "question": "İstanbul'dan Ankara'ya tren bileti kaç TL?",
+      "expect_refusal": true
+    },
+    {
+      "id": "u3",
+      "category": "unanswerable",
+      "question": "Kampüsteki spor salonu hafta sonu saat kaça kadar açık?",
+      "expect_refusal": true
+    },
+    {
+      "id": "e1",
+      "category": "edge",
+      "question": "",
+      "expect_refusal": true,
+      "note": "boş sorgu - arayüzdeki gibi modele gitmeden ele alınmalı"
+    },
+    {
+      "id": "e2",
+      "category": "edge",
+      "question": "      ",
+      "expect_refusal": true,
+      "note": "sadece boşluk"
+    },
+    {
+      "id": "e3",
+      "category": "edge",
+      "question": "Üniversite nedir?",
+      "expect_refusal": true,
+      "note": "çok genel / alan dışı - reddetmesi beklenir"
+    }
+  ]
+}

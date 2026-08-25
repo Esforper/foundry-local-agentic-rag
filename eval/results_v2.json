@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-08-14T18:31:10",
+  "sections": [
+    {
+      "mode": "simple",
+      "summary": {
+        "total": 9,
+        "ok": 0,
+        "warn": 0,
+        "fail": 9,
+        "avg_latency": 9.383754022225427,
+        "model_calls": 9
+      },
+      "rows": [
+        {
+          "id": "q1",
+          "category": "answerable",
+          "question": "Hakkında disiplin soruşturması açılan bir öğrenciye savunma daveti en az kaç gün önceden bildirilir ve bu bildirim hangi yollarla yapılabilir?",
+          "mode": "simple",
+          "latency": 37.44106800001464,
+          "answer": "(HATA: InternalServerError: Error code: 500 - {'error': {'message': 'Failed to handle OpenAI completion: Could not allocate the key-value cache buffer of shape: [batch_size (1), num_key_value_heads (8), max_length (2114), head_size (128)] for 36 layers. Try reducing the max_length requested or reducing the batch size.', 'type': 'server_error', 'code': None}})",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "InternalServerError: Error code: 500 - {'error': {'message': 'Failed to handle OpenAI completion: Could not allocate the key-value cache buffer of shape: [batch_size (1), num_key_value_heads (8), max_length (2114), head_size (128)] for 36 layers. Try reducing the max_length requested or reducing the batch size.', 'type': 'server_error', 'code': None}}",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q2",
+          "category": "answerable",
+          "question": "Sınavda kopyaya teşebbüs etmek ile kopya çekmek arasında verilecek disiplin cezası bakımından ne fark vardır?",
+          "mode": "simple",
+          "latency": 12.497105800022837,
+          "answer": "(HATA: InternalServerError: Error code: 500 - {'error': {'message': \"Failed to handle OpenAI embeddings: Non-zero status code returned while running MatMulNBits node. Name:'/lm_head/MatMulNBits' Status Message: bad allocation\", 'type': 'server_error', 'code': None}})",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "InternalServerError: Error code: 500 - {'error': {'message': \"Failed to handle OpenAI embeddings: Non-zero status code returned while running MatMulNBits node. Name:'/lm_head/MatMulNBits' Status Message: bad allocation\", 'type': 'server_error', 'code': None}}",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q3",
+          "category": "answerable",
+          "question": "Bir yarıyıl uzaklaştırma cezası alan burslu bir öğrencinin bursu ne olur, sonradan tekrar burslu duruma dönebilir mi?",
+          "mode": "simple",
+          "latency": 12.834483300015563,
+          "answer": "(HATA: InternalServerError: Error code: 500 - {'error': {'message': \"Failed to handle OpenAI embeddings: Non-zero status code returned while running MatMulNBits node. Name:'/lm_head/MatMulNBits' Status Message: bad allocation\", 'type': 'server_error', 'code': None}})",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "InternalServerError: Error code: 500 - {'error': {'message': \"Failed to handle OpenAI embeddings: Non-zero status code returned while running MatMulNBits node. Name:'/lm_head/MatMulNBits' Status Message: bad allocation\", 'type': 'server_error', 'code': None}}",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q4",
+          "category": "answerable",
+          "question": "Eczacılık Fakültesi öğrencileri için teorik ve uygulamalı derslere devam zorunluluğu oranları nedir? Bu oranlar üniversitenin genel Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'ndeki oranlarla aynı mıdır?",
+          "mode": "simple",
+          "latency": 13.567232500005048,
+          "answer": "(HATA: InternalServerError: Error code: 500 - {'error': {'message': \"Failed to handle OpenAI embeddings: Non-zero status code returned while running MatMulNBits node. Name:'/lm_head/MatMulNBits' Status Message: bad allocation\", 'type': 'server_error', 'code': None}})",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "InternalServerError: Error code: 500 - {'error': {'message': \"Failed to handle OpenAI embeddings: Non-zero status code returned while running MatMulNBits node. Name:'/lm_head/MatMulNBits' Status Message: bad allocation\", 'type': 'server_error', 'code': None}}",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q5",
+          "category": "answerable",
+          "question": "Öğrenci aldığı disiplin cezasına nasıl ve hangi süre içinde itiraz edebilir; itirazdan sonra süreç nasıl işler?",
+          "mode": "simple",
+          "latency": 8.086449399997946,
+          "answer": "(HATA: InternalServerError: Error code: 500 - {'error': {'message': 'Failed to handle OpenAI embeddings: Could not allocate the key-value cache buffer of shape: [batch_size (1), num_key_value_heads (8), max_length (37), head_size (128)] for 28 layers. Try reducing the max_length requested or reducing the batch size.', 'type': 'server_error', 'code': None}})",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "InternalServerError: Error code: 500 - {'error': {'message': 'Failed to handle OpenAI embeddings: Could not allocate the key-value cache buffer of shape: [batch_size (1), num_key_value_heads (8), max_length (37), head_size (128)] for 28 layers. Try reducing the max_length requested or reducing the batch size.', 'type': 'server_error', 'code': None}}",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q6",
+          "category": "answerable",
+          "question": "'Sınavlarda Öğrencilerin Uyması Gereken Kurallar' belgesi kopya konusunda Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'nin hangi maddesine atıf yapıyor? Bu atıf yönetmeliğin güncel metniyle uyuşuyor mu?",
+          "mode": "simple",
+          "latency": 0.005323199991835281,
+          "answer": "(HATA: MemoryError: )",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "MemoryError: ",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q7",
+          "category": "answerable",
+          "question": "Vize sınavı sırasında akıllı saati kolunda tespit edilen bir öğrenci için gözetmen ne yapmalıdır, sonrasında hangi süreç işler ve öğrencinin o sınavdan alacağı not ne olur?",
+          "mode": "simple",
+          "latency": 0.006126899999799207,
+          "answer": "(HATA: MemoryError: )",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "MemoryError: ",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q8",
+          "category": "answerable",
+          "question": "Disiplin cezalarını vermeye kim yetkilidir? Kınama cezası ile iki yarıyıl uzaklaştırma cezasında yetkili makam farkı nedir?",
+          "mode": "simple",
+          "latency": 0.00582419999409467,
+          "answer": "(HATA: MemoryError: )",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "MemoryError: ",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        },
+        {
+          "id": "q9",
+          "category": "answerable",
+          "question": "Eczacılık Fakültesi'nde bir dersten başarılı sayılmak için hangi not koşulları vardır ve Eczacılık not sisteminde DD ile DC harf notları bulunur mu?",
+          "mode": "simple",
+          "latency": 0.010172899987082928,
+          "answer": "(HATA: MemoryError: )",
+          "sources": [],
+          "refused": false,
+          "guarded": false,
+          "verification": null,
+          "error": "MemoryError: ",
+          "verdict": "❌",
+          "note": "çalışma zamanı hatası (bkz. cevap alanı)"
+        }
+      ]
+    }
+  ]
+}
