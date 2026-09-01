@@ -24,10 +24,8 @@ QUESTIONS_PATH = BASE / "eval" / "questions.json"
 RESULTS_JSON = BASE / "eval" / "results.json"
 
 _MODE_LABEL = {
-    "simple": "⚡ Basit RAG (baseline)",
-    "auto": "🤖 Otomatik (yönlendirici)",
-    "derin": "🧠 Derin (çok ajanlı)",
-    "arac": "🛠️ Araç kullanan ajan",
+    "simple": "Temel RAG (baseline)",
+    "agent": "LangGraph araç ajanı",
 }
 
 
@@ -67,7 +65,7 @@ def render_plan_matrix() -> None:
 
 # --- Panel 2: unit-test runner --------------------------------------------
 def render_unit_tests() -> None:
-    if st.button("🧪 Birim testlerini çalıştır", type="primary"):
+    if st.button("Birim testlerini çalıştır", type="primary"):
         with st.spinner("pytest çalışıyor (model gerektirmez)..."):
             proc = subprocess.run(
                 [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "no:cacheprovider"],
@@ -88,18 +86,18 @@ def _latency_chart(rows: list[dict]) -> None:
     """Per-question latency as labelled bars.
 
     Drawn in HTML rather than st.bar_chart so the Testler tab needs no plotting
-    dependency, and so each bar can carry its question id and route — which is
-    what makes the chart readable: the fast bars are the refusals.
+    dependency, and so each bar can carry its question id and the tools that ran
+    — which is what makes the chart readable: the fast bars are the refusals.
     """
     longest = max((r["latency"] for r in rows), default=0.0) or 1.0
     lines = []
     for row in rows:
         width = max(2, round(row["latency"] / longest * 100))
-        route = (row.get("route") or {}).get("mode") or "—"
+        tools = ", ".join(row.get("tools") or []) or "—"
         lines.append(
             f'<div class="dp-lat">'
             f'<span class="dp-lat-id">{_esc(row["id"])}</span>'
-            f'<span class="dp-lat-route">{_esc(route)}</span>'
+            f'<span class="dp-lat-route">{_esc(tools)}</span>'
             f'<span class="dp-lat-track"><span class="dp-lat-fill" style="width:{width}%"></span></span>'
             f'<span class="dp-lat-val">{row["latency"]:.1f}s</span>'
             f"</div>"
@@ -127,8 +125,8 @@ def _render_sections(sections: list[dict]) -> None:
         for r in rows:
             title = f"{r['verdict']} [{r['id']}] {r['question'] or '(boş sorgu)'} — {r['latency']:.1f}s"
             with st.expander(title):
-                route = (r.get("route") or {}).get("mode")
-                badge = f" · rota: `{route}`" if route else ""
+                tools = ", ".join(r.get("tools") or [])
+                badge = f" · araçlar: `{tools}`" if tools else ""
                 if r.get("repaired"):
                     badge += " · 🔁 yeniden üretildi"
                 st.caption(f"Kategori: {r['category']}{badge} · {r['note']}")
@@ -150,17 +148,15 @@ def render_eval(get_client) -> None:
     cases = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))["cases"]
 
     choices = {
-        "🤖 Otomatik (yönlendirici)": ["auto"],
-        "⚡ Basit RAG (baseline)": ["simple"],
-        "🧠 Derin (çok ajanlı)": ["derin"],
-        "🛠️ Araç kullanan ajan": ["arac"],
-        "Baseline + Otomatik (karşılaştır)": ["simple", "auto"],
+        "LangGraph araç ajanı": ["agent"],
+        "Temel RAG (baseline)": ["simple"],
+        "Baseline + ajan (karşılaştır)": ["simple", "agent"],
     }
     c1, c2 = st.columns([2, 3], vertical_alignment="bottom")
     mode_label = c1.selectbox("Mod", list(choices))
     limit = c2.slider("Kaç soru çalıştırılsın", 1, len(cases), len(cases))
 
-    if st.button("▶️ Değerlendirmeyi çalıştır (gerçek modeli koşturur)", type="primary"):
+    if st.button("Değerlendirmeyi çalıştır (gerçek modeli koşturur)", type="primary"):
         modes = choices[mode_label]
         selected = cases[:limit]
 
@@ -187,7 +183,7 @@ def render_eval(get_client) -> None:
         R.save_results(sections)
         progress.empty()
         st.session_state["_eval_sections"] = sections
-        st.toast("Değerlendirme tamamlandı", icon="✅")
+        st.toast("Değerlendirme tamamlandı")
 
     sections = st.session_state.get("_eval_sections")
     if not sections and RESULTS_JSON.exists():

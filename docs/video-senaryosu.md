@@ -1,5 +1,11 @@
 # Video Senaryosu — Kısa Teknik Tanıtım (2:50)
 
+> **Sürüm notu (2026-08-31):** Bu senaryo, `kayit/disiplin-rag-demo.mp4` kaydının
+> alındığı **Faz 4** sürümünü anlatır — dört rotalı yönlendirici ve mod seçicili arayüz.
+> Faz 5'te mimari tek bir LangGraph grafına, arayüz de tek soru-cevap alanına indi
+> ([tasarım notu](superpowers/specs/2026-08-31-langgraph-arac-ajani.md)); yeni bir kayıt
+> alınacaksa bu metin önce güncellenmeli.
+
 **Hedef kitle:** LinkedIn / portföy · teknik ama projeye yabancı izleyici
 **Ton:** hızlı tempolu, iddiasız, ölçüme dayalı
 **Format:** ekran kaydı + seslendirme (yüz kamerası opsiyonel, sadece açılış/kapanış)

@@ -1,46 +1,62 @@
 # foundry-local-agentic-rag
 
-> **Yerel Disiplin Süreçleri Asistanı** — Tamamen çevrimdışı, Türkçe, **agentic RAG** asistanı.
-> Microsoft **Foundry Local** üzerinde çalışır.
+> **Yerel Okul Yönetmeliği Asistanı** — Tamamen çevrimdışı, Türkçe, **agentic RAG** asistanı.
+> **LangGraph + LangChain** üzerine kurulu, Microsoft **Foundry Local** ile çalışır.
 >
 > 🎓 Microsoft yaz stajı projesi · 🧠 SLM (küçük dil modeli) tabanlı · 🔌 %100 çevrimdışı · 🇹🇷 Türkçe
 
-Bir üniversitenin disiplin yönetmeliği/prosedür belgelerini yükleyip, sorulara **yalnızca o belgelere
+Bir üniversitenin **yönetmelik, yönerge ve kılavuz** belgelerini yükleyip — eğitim-öğretim ve sınav
+yönetmeliği, öğrenci disiplin süreçleri, burs yönergesi, etik ilkeler — sorulara **yalnızca o belgelere
 dayanarak** kaynak göstererek cevap veren bir asistan. Tüm model çalışması cihaz üstünde gerçekleşir —
 veri hiçbir yere gitmez.
 
-**Örnek senaryo:** *"Sınavda telefonla kopya çekerken yakalanan bir öğrenci için süreç, ceza seçenekleri,
-savunma hakkı ve süreler nelerdir?"* → sistem soruyu alt-sorulara böler, farklı belgelerden ilgili
-**maddeleri** getirir ve birleştirir.
+**Örnek senaryo:** *"Bursum hangi durumlarda kesilir?"* → ajan `belge_ara` aracını kendi sorgusuyla
+çağırır, Burs Yönergesi'nden ilgili **maddeyi** getirir, cevabı o maddeye dayandırır ve cevabın
+gerçekten kaynaklardan geldiğini denetleyip damgalar.
 
 ---
 
-## 🤖 Ne yapar? Sabit bir pipeline değil, karar veren bir sistem
+## 🤖 Ne yapar? Kararı modelin verdiği bir graf
 
-Klasik RAG her soruya aynı işlemi uygular. Bu projede **yönlendirici (router) ajan** önce soruyu
-inceler ve dört stratejiden birini seçer — hem de **hiç model çağrısı yapmadan**:
+Klasik RAG her soruya aynı işlemi uygular: ara → cevapla. Burada **model kendi kararını
+veriyor** — hangi aracı çağıracağını seçiyor, ve bu seçim cevabın nasıl yazılacağını da
+belirliyor:
 
 ```
-                    Soru
-                     │
-              🧭 Yönlendirici ajan          ← 0 LLM çağrısı (sadece 1 embedding)
-                     │
-     ┌───────────────┼───────────────┬──────────────────┐
-     ▼               ▼               ▼                  ▼
-  🚫 Reddet       ⚡ Basit        🧠 Derin           🛠️ Araçlı
-  alan dışı /   tek adımda    Planla → Getir      model kendi arar:
-  boş soru      getir-cevapla  → Sentezle         belge_ara / madde_getir
-  (0 çağrı)     (1 çağrı)      (2 çağrı)          (2-3 çağrı)
-     │               │               │                  │
-     └───────────────┴───────┬───────┴──────────────────┘
-                             ▼
-                   ✅ Doğrulayıcı ajan       ← 0 LLM çağrısı (sözcüksel dayanak kontrolü)
-                             ▼
-                  Kaynak-atıflı cevap
+                         Soru
+                          │
+                   ┌──────▼──────┐
+                   │  araç seç   │   kısa LLM turu (max 200 token)
+                   └──────┬──────┘
+                          │
+        ┌─────────────────┼──────────────────┐
+        ▼                 ▼                  ▼
+   belge_ara         madde_getir         genel_cevap
+   (hibrit RAG)     (madde çağrısı)   (belge gerekmiyor)
+        └────────┬────────┘                  │
+                 ▼                           ▼
+      kaynak-atıflı cevap              serbest cevap
+                 │                           │
+                 ▼                           │
+      🔁 bozulduysa onar                     │
+                 │                           │
+                 ▼                           ▼
+      ✅ dayanak kontrolü               (kontrol yok — belge iddiası yok)
 ```
 
-**Neden önemli?** Bu makinede model CPU'da çalışıyor ve bir LLM çağrısı onlarca saniye sürüyor.
-Yani *"hangi ajanı çalıştırmamak gerektiği"* kararı, mimarinin en değerli parçası. Ölçüm bölümüne bakın.
+**İstenen ayrım tam olarak bu:** RAG araması bir araç, belgesiz normal cevap ayrı bir araç.
+`belge_ara` ile gelen cevap kaynak gösterir ve dayanak kontrolünden geçer; `genel_cevap` ile
+gelen cevap ne kaynak gösterir ne de denetlenir — çünkü ortada denetlenecek bir belge iddiası
+yoktur.
+
+**Model araç çağırmazsa ne olur?** Küçük modeller bunu yapar. Graf iki şekilde toparlar:
+çağrıyı düz metin olarak yazmışsa ayrıştırır, hiç çağırmamışsa soruyu kendisi `belge_ara`'ya
+verir. Yani ajan başarısız olduğunda sistem **klasik RAG'e düşer**, boş cevaba değil.
+
+**Neden LangGraph?** Akış bir durum makinesi olarak tanımlı: düğümler, koşullu kenarlar ve
+`messages` üzerindeki reducer'lar. Bunun ölçülebilir karşılığı arayüzde görünüyor — hangi
+düğümün çalıştığı, hangi aracın hangi sorguyla çağrıldığı ve ne döndüğü canlı akıyor
+(`stream_mode=["values","updates","messages","custom"]`).
 
 ---
 
@@ -55,6 +71,10 @@ Proje basit RAG'den başlayıp aşamalı olarak agentic mimariye büyüdü:
   yönlendirici ajan (0 LLM çağrısı) · tool-calling ajanı · yapı-farkında parçalama ·
   hibrit getirme · ölçüme dayalı gecikme optimizasyonu
   → [tasarım notu](docs/superpowers/specs/2026-08-25-agentic-rag-yeniden-tasarim.md)
+- [x] **Faz 5 — LangGraph'a taşıma (bu sürüm):** dört elle yazılmış rota tek bir grafa
+  indirildi · araçlar LangChain `@tool` · **RAG araması ile belgesiz cevap ayrı araçlar** ·
+  arayüz tek soru-cevap alanına sadeleşti, araç çağrıları görünür kaldı
+  → [tasarım notu](docs/superpowers/specs/2026-08-31-langgraph-arac-ajani.md)
 - [ ] **Gelecek fikirler:** `sqlite-vec` vektör indeksi, çok turlu konuşma hafızası,
   yeniden sıralama (rerank) — üçü de bu donanımda gecikme bütçesine sığmıyor
   ([neden](docs/superpowers/specs/2026-08-25-agentic-rag-yeniden-tasarim.md#yapılmayanlar))
@@ -75,12 +95,12 @@ Proje basit RAG'den başlayıp aşamalı olarak agentic mimariye büyüdü:
 | `rag/retrieve.py` | **Hibrit getirme**: dense cosine + BM25, RRF ile birleştirme |
 | `rag/answer.py` | Bağlam bütçesi + prompt + kaynak-atıflı cevap |
 | `rag/reindex.py` | Korpusu güncel parçalama kurallarıyla yeniden indeksleme |
-| `rag/agents/router.py` | **Yönlendirici** — stratejiyi seçer, model çağırmaz |
-| `rag/agents/tools.py` | Ajanın kullanabileceği araçlar (`belge_ara`, `madde_getir`, `belgeleri_listele`) |
-| `rag/agents/react.py` | **Araç kullanan ajan** (ReAct döngüsü) |
-| `rag/agents/planner.py` · `synthesizer.py` | Derin rota: soruyu böl → sentezle |
-| `rag/agents/verifier.py` | **Dayanak kontrolü** (sözcüksel, bedava; LLM sürümü opsiyonel) |
-| `rag/agents/orchestrator.py` | Rotalama + akış (streaming) + iz (trace) |
+| `rag/graph/tools.py` | **LangChain araçları**: `belge_ara` · `madde_getir` · `genel_cevap` |
+| `rag/graph/agent.py` | **LangGraph grafı**: seç → araçlar → cevapla → onar → doğrula |
+| `rag/graph/llm.py` | `ChatOpenAI`'ı Foundry Local'e bağlar (araç turu / cevap turu) |
+| `rag/graph/state.py` | Graf durumu + reducer'lar (kanıt turlar arası birikir) |
+| `rag/focus.py` | **Cümle odaklama**: getirilen parçalardan cevabı taşıyan 2-3 cümle (model çağırmaz) + üretim çökerse alıntı yedeği |
+| `rag/verify.py` | **Dayanak kontrolü** (sözcüksel, bedava; LLM sürümü opsiyonel) |
 | `app.py` · `ui/` | Streamlit arayüz (Sohbet · Belgeler · Testler) |
 | `eval/` · `tests/` | Plan-uyum matrisi, birim testleri, canlı değerlendirme |
 
@@ -236,34 +256,31 @@ Kararlar `tests/test_chunking.py` ve
 
 ---
 
-## 🛠️ Araç kullanan ajan
+## 🛠️ Araçlar ve grafın kararları
 
 `qwen3` ailesi Foundry Local kataloğunda **tool-calling** destekliyor
 (`foundry model info qwen3-4b` → `Capabilities: reasoning, tool-calling`).
-Araçlı rotada program modele bağlam *vermiyor* — model kendi arıyor:
+Program modele bağlam *vermiyor* — model kendi arıyor:
 
-| Araç | Ne yapar |
-|---|---|
-| `belge_ara(sorgu, adet)` | Belgelerde hibrit arama |
-| `madde_getir(madde)` | Belirli bir maddeyi numarasıyla getirir (aramak yerine) |
-| `belgeleri_listele()` | Yüklü belgeleri listeler |
+| Araç | Ne yapar | Cevap nasıl yazılır |
+|---|---|---|
+| `belge_ara(sorgu, adet)` | Belgelerde hibrit arama | Kaynak-atıflı, dayanak kontrollü |
+| `madde_getir(madde)` | Maddeyi numarasıyla getirir (aramak yerine) | Kaynak-atıflı, dayanak kontrollü |
+| `genel_cevap(konu)` | Belge gerekmeyen sorular (selamlaşma, kapsam) | Serbest, kaynaksız, kontrolsüz |
 
-Tipik akış: *"Madde 54'e göre kınama cezası hangi eylemleri kapsar?"* → yönlendirici madde atfını
-görür → `madde_getir("MADDE 54")` → model tam metni okur → cevap yazar.
+Araçlar LangChain'in `content_and_artifact` biçimini kullanıyor: **metin** modele,
+**parça nesneleri** grafa gidiyor. Yani atıflar, modele gösterilen metinden yeniden
+ayrıştırılmıyor — bu, eski sürümde kaynakların kaybolduğu yerdi.
 
 Her tur, konuşmanın tamamını yeniden gönderir; CPU'da bu doğrudan gecikme çarpanı demek.
 Bu yüzden `MAX_TOOL_ROUNDS` bir kalite ayarı değil, **sert bir bütçe** (varsayılan 2) ve
-araç sonuçları `TOOL_RESULT_CHARS` ile kırpılıyor.
+ikinci tur yalnızca **ilk arama boş dönerse** çalışıyor. Araç sonuçları `TOOL_RESULT_CHARS`
+ile kırpılıyor.
 
 **İki tur, iki prompt.** Araç seçmek ile düzyazı yazmak farklı işler; ikisini tek prompt'a
 vermek burada kırıldı — model, araç talimatlarını elinde tutarken cevap yazması istenince
-**talimat listesinin kendisini** yazdı. Artık döngünün prompt'u yalnızca araç seçiyor,
-nihai cevabı `rag/answer.py`'ın prompt'u yazıyor (basit rotayla aynısı). Etkisi: araçlı
-rota 176 sn → **90 sn**.
-
-Ve döngü, modelin ham mesajını **hiçbir zaman** cevap olarak döndürmüyor: model araç
-çağrısını metin olarak yazarsa tanınıp çalıştırılıyor, araçlar hiç içerik getirmediyse
-cevap yazması istenmeden reddediliyor.
+**talimat listesinin kendisini** yazdı. Graf bu ayrımı düğüm sınırı olarak koruyor: `select`
+düğümü yalnızca araç seçiyor, `answer` düğümü `rag/answer.py`'ın prompt'uyla yazıyor.
 
 ---
 
@@ -307,6 +324,42 @@ foundry model load qwen3-4b
 
 > İlk açılışta Foundry Local execution provider'ları ve modelleri indirir (birkaç dakika).
 
+### Hangi modele bağlandığına dikkat et (ölçüldü: 8.5 sn ⟷ 61 sn)
+
+`foundry server start` ile açılan sunucu, yalnızca **CPU** varyantını sunuyor
+(`qwen3-1.7b-generic-cpu`) — çalıştırma sağlayıcıları (execution provider) kayıtlı
+olmadığı için CUDA yapısı katalogda görünmüyor. Aynı soru, aynı adım:
+
+| Yüklü varyant | Araç seçme turu | Toplam |
+|---|---|---|
+| `qwen3-1.7b-cuda-gpu` | **8.5 sn** | ~30 sn |
+| `qwen3-1.7b-generic-cpu` | **61 sn** | 141–234 sn |
+
+CUDA yapısını almanın yolu SDK'nın EP kaydını bir kez çalıştırmasıdır — uygulamayı
+`FOUNDRY_BASE_URL` vermeden bir kez açmak bunu yapar. Sonrasında `attach()` zaten
+hızlandırılmış varyantı tercih eder (`_pick_variant`).
+
+**Profil `fast`'te kalmalı.** `balanced` (qwen3-4b) denendi ve ölçümle reddedildi: bu
+makinedeki `qwen3-4b-generic-gpu` yapısı "2+2 kaç eder?" sorusuna bile cevap veremiyor,
+ham sohbet şablonu işaretlerini metin olarak basıyor. Aynı 8 soruluk bataryada
+1.7b **5/8** ve 8-45 sn, 4b 4/8 (üçü sahte) ve 47-161 sn
+([ayrıntı](docs/superpowers/specs/2026-08-31-langgraph-arac-ajani.md#qwen3-4b-denendi-ve-reddedildi-2026-09-01)).
+
+### Loglar
+
+Her soru diske iz bırakır:
+
+```
+logs/asistan.log     satır satır: hangi düğüm, hangi araç, ne kadar sürdü, ne sonuçlandı
+logs/sorular.jsonl   soru başına tek JSON satırı — araçlar, kaynaklar, doğrulama, cevap
+```
+
+Bir cevabın neden bozulduğunu anlamak için `.log`, "modelin kaç kez yanlış aracı
+seçtiğini" saymak için `.jsonl` dosyasına bak. Streamlit'in kendi hataları (ör.
+tarayıcı sekmesi kapanınca Windows'un attığı `ConnectionResetError`) da aynı dosyaya
+düşer — o hata zararsızdır, websocket bağlantısının koparılmasının Windows'taki
+karşılığıdır, uygulamayı etkilemez.
+
 ### Parçalama kuralları değişince
 
 ```powershell
@@ -329,16 +382,17 @@ python -m pytest
 ```
 
 Kapsam: yapı-farkında parçalama (madde başlıklarının korunduğunun kanıtı), hibrit getirme,
-yönlendiricinin model çağırmadığı, araç kullanan ajan döngüsü, dayanak kontrolü, bağlam bütçesi,
-SQLite CASCADE silme ve plan-uyum kontrolleri.
+grafın dalları (araç çağrısı gelmediğinde aramaya düşme, metne yazılmış çağrıyı kurtarma,
+bozuk cevabı onarma), iki araç ayrımı, dayanak kontrolü, bağlam bütçesi, SQLite CASCADE silme
+ve plan-uyum kontrolleri. Graf testleri LangChain'in sahte sohbet modellerini enjekte eder —
+küçük modelin hatalı davranışları ancak böyle deterministik olarak test edilebilir.
 
 **Canlı değerlendirme** — gerçek modeli çalıştırır:
 
 ```powershell
-python -m eval.run_eval                      # 🤖 otomatik (yönlendirici seçsin)
-python -m eval.run_eval --mode simple        # ⚡ tek adım baseline
-python -m eval.run_eval --mode both          # baseline + otomatik karşılaştırma
-python -m eval.run_eval --mode derin         # rotayı sabitle
+python -m eval.run_eval                      # 🤖 LangGraph araç ajanı
+python -m eval.run_eval --mode simple        # ⚡ tek adım RAG baseline (ajansız)
+python -m eval.run_eval --mode both          # baseline + ajan, aynı sorular
 python -m eval.run_eval --limit 3            # hızlı deneme
 python -m eval.run_eval --attach http://127.0.0.1:PORT/v1   # çalışan servise bağlan
 python -m eval.run_eval --resume             # yarım kalan koşuyu tamamla
@@ -372,7 +426,8 @@ donanımda gecikme bütçesine sığmıyor. Ölçüldü, kaydedildi, gizlenmedi 
 
 ## 🧰 Teknoloji
 
-Foundry Local · Qwen3 (chat, tool-calling) · qwen3-embedding-0.6b · Streamlit · SQLite · pypdf · numpy · Python
+Foundry Local · Qwen3 (chat, tool-calling) · qwen3-embedding-0.6b · **LangGraph** · **LangChain**
+· Streamlit · SQLite · pypdf · numpy · Python
 
 ## 📝 Notlar
 

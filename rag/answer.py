@@ -13,14 +13,17 @@ from .retrieve import best_score, get_top_chunks
 #: and passages included. With the context in the system message the last thing
 #: the model sees is a bare question, and the only natural continuation is an
 #: answer.
-_ROLE_AND_RULES = """Sen bir üniversitenin öğrenci disiplin süreçleri konusunda yardımcı olan bir asistansın.
+_ROLE_AND_RULES = """Sen bir üniversitenin yönetmelik ve yönergeleri konusunda yardımcı olan bir asistansın.
+Kapsamın: eğitim-öğretim ve sınav yönetmelikleri, öğrenci disiplin süreçleri, burs yönergesi,
+etik ilkeler ve sınav gözetim kuralları.
 
 Kurallar:
 - YALNIZCA aşağıdaki KAYNAK METİNLERE dayanarak cevap ver. Asla bilgi uydurma.
 - Kaynaklarda cevap yoksa yalnızca şunu yaz: "Bu konuda elimdeki belgelerde yeterli bilgi bulunmuyor."
 - Doğrudan cevabı yaz. Soruyu ya da kaynak metinleri TEKRARLAMA.
 - Aynı maddeyi ya da cümleyi birden fazla kez yazma. Her madde farklı bir bilgi vermeli.
-- Kısa tut: en fazla 5 cümle ya da 5 madde.
+- ÇOK kısa tut: en fazla 3 cümle. Tek bir cevap yaz, seçenek sıralama.
+- Sorunun cevabını İLK cümlede ver.
 - Türkçe ve açık yaz. Hangi belgeye/maddeye dayandığını belirt.
 - En sona şu notu ekle: "Not: Bu bilgilendirme amaçlıdır, resmî bir görüş değildir."
 """
@@ -66,7 +69,16 @@ def build_context(chunks: list[dict], budget: int = MAX_CONTEXT_CHARS) -> str:
 
 def build_system_prompt(chunks: list[dict], budget: int = MAX_CONTEXT_CHARS) -> str:
     """Rules plus the retrieved passages — everything except the question."""
-    return f"{_ROLE_AND_RULES}\nKAYNAK METİNLER:\n{build_context(chunks, budget)}"
+    return prompt_with_context(build_context(chunks, budget))
+
+
+def prompt_with_context(context: str) -> str:
+    """Rules plus context the caller has already chosen.
+
+    `rag.focus` uses this to hand the model two or three *sentences* rather than
+    two or three passages: the same prompt over a fraction of the material.
+    """
+    return f"{_ROLE_AND_RULES}\nKAYNAK METİNLER:\n{context}"
 
 
 def _sources_of(chunks: list[dict]) -> list[dict]:

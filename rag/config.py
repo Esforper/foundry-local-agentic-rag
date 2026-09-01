@@ -1,4 +1,4 @@
-"""Central configuration for the disciplinary-process RAG assistant.
+"""Central configuration for the school-regulations RAG assistant.
 
 Everything tweakable lives here so the rest of the code stays clean.
 
@@ -12,8 +12,8 @@ roughly 19 characters/second.
 That one number drives most of the settings below. Shortening the *answer* buys
 almost nothing; shortening the **context** buys almost everything. So the knobs
 that matter here are `MAX_CONTEXT_CHARS` and `TOP_K`, not `MAX_OUTPUT_TOKENS` —
-and the agent pipeline is built to avoid re-sending context it has already paid
-for (see `rag/agents/verifier.py`).
+and the graph is built to avoid re-sending context it has already paid for
+(see `rag/verify.py`, which grades an answer without a second model pass).
 """
 from pathlib import Path
 import os
@@ -59,9 +59,17 @@ _PROFILES = {
         "chat_model": "qwen3-1.7b",
         "top_k": 3,
         "max_context_chars": 1800,
-        "max_output_tokens": 400,
-        "subq_top_k": 2,
-        "max_subquestions": 3,
+        # 220, not 400, and this is the single most effective setting in the
+        # file. A repetition loop needs *room*: at 400 tokens the model has
+        # space for eight repetitions and fills it, and the loop becomes the
+        # whole answer. Measured over the same eight questions:
+        #
+        #   400 tokens + "en fazla 5 cümle" -> 3/8 doğru, 4 çöküş, 43 sn
+        #   220 tokens + "en fazla 3 cümle" -> 6/8 doğru, 1 çöküş, 24 sn
+        #
+        # Cutting the *context* as well (1100 chars) was faster still but only
+        # 4/8 — the evidence goes with it. So: short answer, full context.
+        "max_output_tokens": 220,
     },
     # The two measured facts about this machine point in opposite directions:
     # prefill dominates latency, so a big context is expensive — but qwen3-1.7b
@@ -74,16 +82,12 @@ _PROFILES = {
         "top_k": 3,
         "max_context_chars": 1800,
         "max_output_tokens": 400,
-        "subq_top_k": 2,
-        "max_subquestions": 3,
     },
     "quality": {
         "chat_model": "qwen3-4b",
         "top_k": 4,
         "max_context_chars": 3200,
         "max_output_tokens": 600,
-        "subq_top_k": 3,
-        "max_subquestions": 4,
     },
 }
 _ACTIVE = _PROFILES.get(PROFILE, _PROFILES["fast"])
@@ -137,7 +141,7 @@ TOP_P = 0.9
 # Deliberately 0. `frequency_penalty` is the textbook fix for a repetition loop,
 # but on this Foundry Local build (0.10.2) it returns an *empty* completion —
 # the loop stops and so does the answer. Leave at 0 unless a later runtime
-# handles it; `rag.agents.verifier` catches loops instead.
+# handles it; `rag.verify` catches loops instead.
 FREQUENCY_PENALTY = 0.0
 # Used only to retry a collapsed generation. Only slightly above the default:
 # the retry's real lever is the shorter context, not the temperature. Measured
@@ -156,23 +160,28 @@ MAX_OUTPUT_TOKENS = _ACTIVE["max_output_tokens"]
 # Set to False to see the model's reasoning.
 DISABLE_THINKING = True
 
-# --- Agents ---------------------------------------------------------------
-SUBQ_TOP_K = _ACTIVE["subq_top_k"]              # chunks retrieved per sub-question
-MAX_SUBQUESTIONS = _ACTIVE["max_subquestions"]  # cap on planner output
-ENABLE_VERIFIER = True                          # run the grounding check
+# --- Agent graph ----------------------------------------------------------
+# The graph (rag/graph/agent.py) spends model calls in exactly two places: one
+# short turn to pick a tool, and one full turn to write the answer.
 
-# Per-agent output budgets. The planner emits a short JSON array and the router
-# emits nothing at all, so letting them share the synthesizer's 600-token budget
-# only risks a runaway generation.
-PLANNER_MAX_TOKENS = 160
-VERIFIER_MAX_TOKENS = 160
-
-# --- Tool-using agent -----------------------------------------------------
-# Each extra ReAct round re-sends the whole conversation, so on CPU the round
-# count is a latency multiplier, not a quality dial. Two rounds is enough for
-# "search, then look up the article you found".
+# Each extra tool round re-sends the whole conversation, so on CPU the round
+# count is a latency multiplier, not a quality dial. Two is enough for "search,
+# and if that found nothing, search once more in different words".
 MAX_TOOL_ROUNDS = 2
 TOOL_RESULT_CHARS = 700   # per-tool-call budget for text handed back to the model
+
+# The tool-selection turn only has to emit a function call. When the model
+# ignores its tools and starts writing prose instead, this is what stops it
+# burning a full answer's worth of decoding time before the graph notices —
+# and that is not the rare case: measured on the CPU build, a question the
+# model failed to route spent 61 seconds writing prose up to this cap before
+# the graph fell back to search. A real call is well under 60 tokens
+# (`belge_ara` plus a query), so the budget is set just above that.
+TOOL_TURN_MAX_TOKENS = 128
+
+# Budget for the optional LLM grounding check (rag/verify.verify_with_model).
+# The shipped default is the lexical check, which costs nothing.
+VERIFIER_MAX_TOKENS = 160
 
 # Make sure the data directories exist on import.
 DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)

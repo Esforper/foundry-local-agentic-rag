@@ -97,7 +97,7 @@
       "id": "P2-8",
       "phase": "Faz 2 — Uygulama",
       "requirement": "Kullanıcı arayüzü (CLI / Streamlit / HTML seçeneklerinden biri) — Streamlit seçildi",
-      "evidence": "app.py (Streamlit; Belgeler + Sohbet + Testler sekmeleri)",
+      "evidence": "app.py (Streamlit; tek soru-cevap alanı + Belgeler + Testler sekmeleri)",
       "check": "test_streamlit_ui"
     },
     {
@@ -111,7 +111,7 @@
       "id": "P2-10",
       "phase": "Faz 2 — Uygulama",
       "requirement": "Kaynak atıfları (source citations)",
-      "evidence": "rag/answer.py (bağlamda [Kaynak: ...]) + ui/components.py::render_sources (app.py kaynak paneli)",
+      "evidence": "rag/answer.py (bağlamda [Kaynak: ...]) + ui/components.py::render_sources (ui/chat.py kaynak paneli)",
       "check": "test_source_citations"
     },
     {
@@ -146,7 +146,7 @@
       "id": "P3-5",
       "phase": "Faz 3 — Test",
       "requirement": "Değerlendirme & iyileştirme (kaynak atfı/doğruluk kontrolü)",
-      "evidence": "rag/agents/verifier.py + eval otomatik verdict'leri",
+      "evidence": "rag/verify.py + eval otomatik verdict'leri",
       "check": "test_grounding_verification"
     },
     {
@@ -166,15 +166,15 @@
     {
       "id": "X-1",
       "phase": "Plan Ötesi — Agentic",
-      "requirement": "Yönlendirici ajan: soruyu inceleyip stratejiyi seçer (reddet / basit / derin / araçlı), hiç LLM çağrısı yapmadan",
-      "evidence": "rag/agents/router.py",
-      "check": "test_router_is_model_free"
+      "requirement": "Ajan grafı (LangGraph): araç seç → araçları çalıştır → cevapla → (gerekirse) onar → doğrula; tek yol, kararı model verir",
+      "evidence": "rag/graph/agent.py (StateGraph) + rag/graph/state.py",
+      "check": "test_agent_graph_is_a_langgraph_state_machine"
     },
     {
       "id": "X-2",
       "phase": "Plan Ötesi — Agentic",
-      "requirement": "Araç kullanan ajan (tool-calling): model kendi aramasını yapar — belge_ara, madde_getir, belgeleri_listele",
-      "evidence": "rag/agents/tools.py + rag/agents/react.py",
+      "requirement": "İki tür araç (LangChain): RAG araması (belge_ara, madde_getir) ile belgesiz cevap (genel_cevap) ayrı araçlardır; hangisinin çağrıldığı cevabın nasıl yazılacağını belirler",
+      "evidence": "rag/graph/tools.py + rag/graph/agent.py",
       "check": "test_tool_calling_agent"
     },
     {
@@ -195,7 +195,7 @@
       "id": "X-5",
       "phase": "Plan Ötesi — Agentic",
       "requirement": "Ölçüme dayalı gecikme optimizasyonu: bağlam bütçesi + profil (hız/kalite) + LLM çağrısı atlayan doğrulayıcı",
-      "evidence": "rag/config.py (MAX_CONTEXT_CHARS, PROFILE) + rag/agents/verifier.py",
+      "evidence": "rag/config.py (MAX_CONTEXT_CHARS, PROFILE) + rag/verify.py",
       "check": "test_context_budget_is_enforced"
     }
   ]

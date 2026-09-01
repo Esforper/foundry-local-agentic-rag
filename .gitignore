@@ -14,6 +14,10 @@ data/
 
 .pytest_cache/
 
+# Run logs (logs/asistan.log, logs/sorular.jsonl). Written on every question so
+# a failure can be read after the fact; machine-specific, not repo content.
+logs/
+
 # Editor / OS
 .vscode/
 .idea/
@@ -25,3 +29,5 @@ Thumbs.db
 kayit/
 *.webm
 *.mp4
+
+docs/

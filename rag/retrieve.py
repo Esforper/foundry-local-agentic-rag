@@ -48,7 +48,7 @@ tarafından hakkında üzere sonra önce içinde dair
 def tokenize(text: str) -> list[str]:
     """Lowercase, stem-truncate, and drop stopwords.
 
-    Public because the grounding check in `rag.agents.verifier` compares an
+    Public because the grounding check in `rag.verify` compares an
     answer against the context using exactly the same vocabulary the retriever
     indexes — two different tokenizers would disagree about what "appears in
     the sources".

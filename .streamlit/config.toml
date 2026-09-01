@@ -1,9 +1,11 @@
-# Light-corporate (Fluent-inspired) theme for the disciplinary-process RAG assistant.
-# Fine details (fonts, radii, cards, badges) live in ui/theme.py injected CSS.
+# Base theme only. Everything that makes this look like a published regulation
+# — masthead, foil rule, article spine, the stamp — lives in ui/theme.py, which
+# injects one CSS block. These values exist so Streamlit's own chrome (menus,
+# tooltips, the widget defaults) lands in the same world rather than fighting it.
 [theme]
 base = "light"
-primaryColor = "#0078D4"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F5F7FA"
-textColor = "#1B1B1F"
+primaryColor = "#0B5CAB"          # printed blue: provenance
+backgroundColor = "#FCFAF6"       # paper
+secondaryBackgroundColor = "#EAE7E0"  # archive grey
+textColor = "#1A1F2B"
 font = "sans serif"

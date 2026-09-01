@@ -13,10 +13,9 @@ Reusable API (used by both the CLI below and app.py):
     save_results(sections, md_path, json_path)
 
 CLI (from the project root; Foundry Local must be installed):
-    python -m eval.run_eval                  # router decides the route per question
-    python -m eval.run_eval --mode simple    # single-step baseline
-    python -m eval.run_eval --mode both      # baseline vs router, same questions
-    python -m eval.run_eval --mode derin     # pin one route
+    python -m eval.run_eval                  # the LangGraph agent picks its own tools
+    python -m eval.run_eval --mode simple    # single-step RAG baseline, no agent
+    python -m eval.run_eval --mode both      # baseline vs agent, same questions
     python -m eval.run_eval --limit 3        # quick smoke run
 """
 from __future__ import annotations
@@ -29,8 +28,8 @@ from pathlib import Path
 
 from rag import store
 from rag.console import use_utf8_stdout
-from rag.agents.orchestrator import Orchestrator
 from rag.answer import answer_query
+from rag.graph import RegulationAgent
 from rag.config import DOCUMENTS_DIR
 from rag.ingest import ingest_file
 
@@ -51,6 +50,15 @@ REFUSAL_MARKERS = (
 def _looks_like_refusal(answer: str) -> bool:
     low = (answer or "").lower()
     return any(marker in low for marker in REFUSAL_MARKERS)
+
+
+#: One agent per client. Building it compiles the graph and opens two model
+#: handles; doing that per question would add setup cost to every measurement.
+_AGENTS: dict[int, RegulationAgent] = {}
+
+
+def agent_for(client) -> RegulationAgent:
+    return _AGENTS.setdefault(id(client), RegulationAgent(client))
 
 
 def load_cases(path=QUESTIONS_PATH) -> list[dict]:
@@ -112,23 +120,24 @@ def evaluate_case(case: dict, client, mode: str) -> dict:
             "id": case["id"], "category": case["category"], "question": question, "mode": mode,
             "latency": 0.0, "answer": "(boş sorgu — arayüz korumasıyla modele gönderilmez)",
             "sources": [], "refused": True, "guarded": True, "verification": None,
-            "route": None, "verdict": verdict, "note": note,
+            "tools": [], "verdict": verdict, "note": note,
         }
 
     start = time.perf_counter()
     try:
         if mode == "simple":
-            # The plain single-step pipeline, kept as the baseline every other
-            # mode is measured against.
+            # Retrieve once, answer once — no agent, no tools. Kept as the
+            # baseline the agent is measured against.
             result = answer_query(question, client)
-            verification, route, repaired = None, {"mode": "basit", "reason": "sabit mod"}, False
+            verification, tools, repaired = None, [], False
         else:
-            # "auto" lets the router choose; the others pin one route so the
-            # report can compare strategies on identical questions.
-            forced = None if mode == "auto" else mode
-            result = Orchestrator(client).answer(question, force_mode=forced)
+            result = agent_for(client).answer(question)
             trace = result.get("trace", {})
-            verification, route = trace.get("verification"), trace.get("route", {})
+            verification = trace.get("verification")
+            # Which tools the model reached for is itself a result: it is the
+            # only decision the agent makes, so a run where it never calls
+            # `belge_ara` is a finding, not a detail.
+            tools = [call["name"] for call in trace.get("tool_calls", [])]
             repaired = bool(trace.get("repaired"))
     except Exception as exc:  # noqa: BLE001 - one bad case must not kill the run
         # Typically an out-of-memory / KV-cache error from the local runtime on a
@@ -139,7 +148,7 @@ def evaluate_case(case: dict, client, mode: str) -> dict:
             "latency": time.perf_counter() - start,
             "answer": f"(HATA: {type(exc).__name__}: {exc})",
             "sources": [], "refused": False, "guarded": False, "verification": None,
-            "route": None, "error": f"{type(exc).__name__}: {exc}",
+            "tools": [], "error": f"{type(exc).__name__}: {exc}",
             "verdict": "❌", "note": "çalışma zamanı hatası (bkz. cevap alanı)",
         }
     latency = time.perf_counter() - start
@@ -151,7 +160,7 @@ def evaluate_case(case: dict, client, mode: str) -> dict:
     return {
         "id": case["id"], "category": case["category"], "question": question, "mode": mode,
         "latency": latency, "answer": answer, "sources": sources, "refused": refused,
-        "guarded": False, "verification": verification, "route": route,
+        "guarded": False, "verification": verification, "tools": tools,
         # Whether the answer had to be regenerated after a collapsed generation —
         # a run where this is often true is telling you the model is struggling,
         # not that the pipeline is broken.
@@ -183,14 +192,13 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def _route_histogram(rows: list[dict]) -> str:
-    """Which route each question took — the router's behaviour is itself a result."""
+def _tool_histogram(rows: list[dict]) -> str:
+    """Which tools the agent chose across the run — its only real decision."""
     counts: dict[str, int] = {}
     for row in rows:
-        mode = (row.get("route") or {}).get("mode")
-        if mode:
-            counts[mode] = counts.get(mode, 0) + 1
-    return ", ".join(f"`{m}` × {n}" for m, n in sorted(counts.items())) or "—"
+        for name in row.get("tools") or []:
+            counts[name] = counts.get(name, 0) + 1
+    return ", ".join(f"`{name}` × {n}" for name, n in sorted(counts.items())) or "—"
 
 
 def _blockquote(text: str) -> str:
@@ -215,16 +223,16 @@ def render_markdown(sections: list[dict]) -> str:
             "",
             f"- Toplam: **{s['total']}** · ✅ {s['ok']} · ⚠️ {s['warn']} · ❌ {s['fail']}",
             f"- Ortalama gecikme: **{s['avg_latency']:.1f} sn** (modele giden {s['model_calls']} soru)",
-            f"- Yönlendirici dağılımı: {_route_histogram(rows)}",
+            f"- Araç kullanımı: {_tool_histogram(rows)}",
             "",
-            "| # | Kategori | Soru | Rota | Sonuç | Gecikme | Not |",
+            "| # | Kategori | Soru | Araçlar | Sonuç | Gecikme | Not |",
             "|---|---|---|---|---|---|---|",
         ]
         for r in rows:
             q = (r["question"] or "(boş)").replace("|", "\\|")
-            route = (r.get("route") or {}).get("mode", "—")
+            tools = ", ".join(r.get("tools") or []) or "—"
             lines.append(
-                f"| {r['id']} | {r['category']} | {q[:64]} | `{route}` | "
+                f"| {r['id']} | {r['category']} | {q[:64]} | `{tools}` | "
                 f"{r['verdict']} | {r['latency']:.1f}s | {r['note']} |"
             )
         lines += ["", "<details><summary>Ayrıntılı cevaplar</summary>", ""]
@@ -262,10 +270,9 @@ def save_results(sections: list[dict], md_path=RESULTS_MD_PATH, json_path=RESULT
 def main() -> None:
     use_utf8_stdout()
     parser = argparse.ArgumentParser(description="Local RAG assistant evaluation harness.")
-    parser.add_argument("--mode", choices=["simple", "auto", "derin", "arac", "both"],
-                        default="auto",
-                        help="simple=tek adım baseline · auto=yönlendirici seçsin · "
-                             "derin/arac=rotayı sabitle · both=simple+auto")
+    parser.add_argument("--mode", choices=["simple", "agent", "both"], default="agent",
+                        help="simple=tek adım RAG baseline · agent=LangGraph araç ajanı · "
+                             "both=ikisi de, aynı sorular")
     parser.add_argument("--limit", type=int, default=0, help="Only run the first N cases.")
     parser.add_argument("--questions", default=str(QUESTIONS_PATH))
     parser.add_argument("--out", default=str(RESULTS_MD_PATH))
@@ -299,7 +306,7 @@ def main() -> None:
         print(f"  UYARI: {failure['filename']} işlenemedi — "
               f"{failure.get('detail', failure.get('reason'))}")
 
-    modes = ["simple", "auto"] if args.mode == "both" else [args.mode]
+    modes = ["simple", "agent"] if args.mode == "both" else [args.mode]
 
     sections: list[dict] = []
     if args.resume and Path(args.json_out).exists():

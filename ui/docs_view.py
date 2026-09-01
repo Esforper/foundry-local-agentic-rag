@@ -54,7 +54,7 @@ def _upload_panel(get_client, ingest_file) -> None:
             handled.add(_upload_id(file))
             results[_upload_id(file)] = result
             if result["status"] == "ingested":
-                st.toast(f"{file.name} eklendi", icon="✅")
+                st.toast(f"{file.name} eklendi")
 
     # Outcomes are replayed from state, not only printed once: the document list
     # below is redrawn on every rerun and the user must still see why a file is
@@ -64,13 +64,13 @@ def _upload_panel(get_client, ingest_file) -> None:
         if not result:
             continue
         if result["status"] == "ingested":
-            st.success(f"✅ {file.name} eklendi ({result['chunks']} parça).")
+            st.success(f"{file.name} eklendi ({result['chunks']} parça).")
         elif result["status"] == "skipped":
-            st.info(f"ℹ️ {file.name} zaten yüklüydü, atlandı.")
+            st.info(f"{file.name} zaten yüklüydü, atlandı.")
         else:
             # A failed file is not just "an error": the reason decides what the
             # user has to do next, so it is shown rather than a status code.
-            st.error(f"❌ {file.name} işlenemedi — {result.get('detail', result.get('reason'))}")
+            st.error(f"{file.name} işlenemedi — {result.get('detail', result.get('reason'))}")
 
     if pending:
         st.rerun()  # refresh the document list; `handled` stops this repeating
@@ -80,12 +80,12 @@ def _document_row(doc: dict) -> None:
     col_card, col_del = st.columns([8, 1], vertical_alignment="center")
     with col_card:
         C.document_card(doc["source_name"], doc["chunk_count"])
-    if col_del.button("🗑️", key=f"del_{doc['id']}", help="Belgeyi sil"):
+    if col_del.button("Sil", key=f"del_{doc['id']}", help="Belgeyi sil"):
         store.delete_document(doc["id"])
-        st.toast(f"{doc['source_name']} silindi", icon="🗑️")
+        st.toast(f"{doc['source_name']} silindi")
         st.rerun()
 
-    with st.expander(f"🔎 '{doc['source_name']}' nasıl parçalandı?"):
+    with st.expander(f"'{doc['source_name']}' nasıl parçalandı?"):
         _section_outline(doc["id"])
 
 
@@ -97,19 +97,16 @@ def _section_outline(doc_id: int, limit: int = 40) -> None:
         return
 
     st.caption(
-        "Her satır bir parça. Başlık yolu (breadcrumb) parçanın metnine de eklenir; "
+        "Her satır bir parça. Soldaki madde yolu parçanın metnine de eklenir; "
         "böylece bir liste hangi maddeye ait olduğunu kaybetmez."
     )
-    for chunk in chunks:
-        section = chunk["section"] or "—"
-        preview = (chunk["text"] or "").split("\n", 1)[-1][:150]
-        st.markdown(
-            f'<div class="dp-outline">'
-            f'<div class="dp-outline-sec">{_esc(section)}</div>'
-            f'<div class="dp-outline-txt">{_esc(preview)}…</div>'
-            f"</div>",
-            unsafe_allow_html=True,
-        )
+    # Same row as a citation uses: an outline and a source list are the same
+    # thing seen from two sides, and they should not look like two designs.
+    rows = [
+        C.spine_row(chunk["section"], f'{_esc((chunk["text"] or "").split(chr(10), 1)[-1][:180])}…')
+        for chunk in chunks
+    ]
+    st.markdown("".join(rows), unsafe_allow_html=True)
     total = store.count_document_chunks(doc_id)
     if total > limit:
         st.caption(f"…ve {total - limit} parça daha.")

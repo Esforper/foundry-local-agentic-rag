@@ -1,12 +1,15 @@
-"""Agent visualization: the pipeline stepper, route card and tool trace.
+"""What the agent did: the live ledger, and the tool calls it made.
 
-The stepper is the signature element, and it is route-aware: the whole point of
-the router is that different questions run different pipelines, so drawing a
-fixed four-step diagram would misrepresent what actually happened. Each route
-declares its own steps and only those are drawn.
+Two things are shown and nothing else. The **ledger** is the graph's nodes,
+lighting up as each one starts — on CPU inference the answer node alone can run
+for half a minute, so a progress indicator is not decoration, it is the
+difference between "working" and "frozen". The **tool calls** are the agent's
+own record: which tool it reached for, with which query, what came back and what
+that cost.
 
-It is driven live via the orchestrator's `on_step` callback and re-rendered
-statically when chat history is replayed.
+There is deliberately no route diagram and no strategy picker. Every question
+now takes the same path; the only decision left is which tool the model calls,
+and that is exactly what the tool log shows.
 """
 from __future__ import annotations
 
@@ -14,31 +17,25 @@ import html
 
 import streamlit as st
 
-# Steps a route can go through, in display order.
+#: Graph node -> what it is doing, in the interface's voice.
 _LABELS = {
-    "route": ("🧭", "Yönlendir"),
-    "plan": ("🗂️", "Planla"),
-    "retrieve": ("🔍", "Getir"),
-    "synthesize": ("✍️", "Sentezle"),
-    "tool": ("🛠️", "Araç Seç"),
-    "observe": ("👁️", "Gözlemle"),
-    "answer": ("💬", "Cevapla"),
-    "verify": ("✅", "Doğrula"),
+    "select": "Araç seçiliyor",
+    "tools": "Belgelerde aranıyor",
+    "answer": "Cevap yazılıyor",
+    "repair": "Yeniden üretiliyor",
+    "verify": "Dayanak kontrolü",
 }
 
-#: Which steps each route draws. The router always runs; the rest depends on it.
-ROUTE_STEPS = {
-    "reddet": ["route"],
-    "basit": ["route", "answer", "verify"],
-    "derin": ["route", "plan", "retrieve", "synthesize", "verify"],
-    "arac": ["route", "tool", "observe", "answer", "verify"],
-}
+#: The path a question normally takes. `repair` is not here because it only runs
+#: when a generation collapses — it is inserted into the ledger if it happens.
+STEPS = ["select", "tools", "answer", "verify"]
 
-ROUTE_META = {
-    "reddet": ("🚫", "Reddet", "Alan dışı ya da boş soru — modele hiç gidilmedi."),
-    "basit": ("⚡", "Basit RAG", "Tek adımda getir-cevapla."),
-    "derin": ("🧠", "Derin (çok ajanlı)", "Alt-sorulara böl, ayrı ayrı ara, sentezle."),
-    "arac": ("🛠️", "Araç kullanan ajan", "Model kendi aramasını yapar."),
+#: How a tool call is introduced in the log. The verb matters more than the
+#: function name for someone reading this for the first time.
+_TOOL_VERB = {
+    "belge_ara": "belgelerde arama",
+    "madde_getir": "madde çağrısı",
+    "genel_cevap": "belgesiz cevap",
 }
 
 
@@ -46,132 +43,147 @@ def _esc(text) -> str:
     return html.escape(str(text))
 
 
-def _stepper_html(steps: list[str], active: str | None, completed: set[str]) -> str:
-    cells: list[str] = []
-    for i, key in enumerate(steps):
-        if i > 0:
-            rail_done = "done" if steps[i - 1] in completed else ""
-            cells.append(f'<div class="dp-rail {rail_done}"></div>')
-        icon, label = _LABELS.get(key, ("•", key))
-        cls = "done" if key in completed else ("active" if key == active else "")
+def _ledger_html(steps: list[str], active: str | None, done: set[str]) -> str:
+    cells = []
+    for i, key in enumerate(steps, 1):
+        state = "done" if key in done else ("active" if key == active else "")
         cells.append(
-            f'<div class="dp-node {cls}"><div class="dp-dot">{icon}</div>'
-            f'<div class="dp-label">{label}</div></div>'
+            f'<div class="dp-step {state}"><span class="dp-step-no">{i:02d}</span>'
+            f'{_esc(_LABELS.get(key, key))}</div>'
         )
-    return '<div class="dp-steps">' + "".join(cells) + "</div>"
-
-
-def render_stepper_static(mode: str = "basit") -> None:
-    """The route's pipeline with every step complete (used when replaying history)."""
-    steps = ROUTE_STEPS.get(mode, ROUTE_STEPS["basit"])
-    st.markdown(_stepper_html(steps, None, set(steps)), unsafe_allow_html=True)
+    return f'<div class="dp-ledger">{"".join(cells)}</div>'
 
 
 class LiveAgentSteps:
-    """Drives an st.status container + live stepper from orchestrator callbacks.
-
-    The route is unknown until the router has run, so the stepper starts with
-    every possible step greyed out and narrows to the chosen route's steps as
-    soon as `set_route` is called.
-    """
+    """Drives an st.status container + the ledger from the agent's node events."""
 
     def __init__(self) -> None:
-        self._status = st.status("Ajanlar çalışıyor…", expanded=True)
-        self._placeholder = self._status.empty()
-        self._steps = ["route", "answer", "verify"]
-        self._completed: set[str] = set()
+        # The ledger lives outside the status, not inside it. Streamlit marks an
+        # expander's body `inert` while the script that owns it is still running,
+        # and an inert body is exactly the moment this thing exists to fill: the
+        # ledger rendered, correctly, and stayed invisible for the whole wait.
+        self._slot = st.empty()
+        self._status = st.status("Ajan çalışıyor…", expanded=True)
+        self._steps = list(STEPS)
+        self._done: set[str] = set()
         self._active: str | None = None
+        self._tools: list[dict] = []
         self._render()
 
-    def set_route(self, mode: str) -> None:
-        self._steps = ROUTE_STEPS.get(mode, self._steps)
-        self._render()
-
-    def start(self, key: str) -> None:
-        if key not in _LABELS:
+    def begin(self, node: str) -> None:
+        if node not in _LABELS:
             return
-        if key not in self._steps:
-            self._steps.insert(max(len(self._steps) - 1, 0), key)
-        if self._active:
-            self._completed.add(self._active)
-        self._active = key
-        icon, label = _LABELS[key]
-        self._status.update(label=f"{icon} {label}…")
+        if node not in self._steps:
+            # `repair` only appears when a generation collapsed. Showing it in
+            # the ledger is how the user finds out that happened.
+            self._steps.insert(max(len(self._steps) - 1, 0), node)
+        self._active = node
+        self._status.update(label=f"{_LABELS[node]}…")
+        self._render()
+
+    def done(self, node: str) -> None:
+        if node not in _LABELS:
+            return
+        self._done.add(node)
+        if self._active == node:
+            self._active = None
         self._render()
 
     def finish(self, elapsed: float | None = None) -> None:
-        if self._active:
-            self._completed.add(self._active)
-            self._active = None
-        self._render()
+        # Cleared rather than left standing: the ledger answers "is it working",
+        # and once the answer is on the page that question is gone. A replayed
+        # conversation shows no ledger either, so this keeps the two identical.
+        self._slot.empty()
         label = "Tamamlandı" if elapsed is None else f"Tamamlandı · {elapsed:.1f} sn"
         self._status.update(label=label, state="complete", expanded=False)
 
+    def tool(self, call: dict) -> None:
+        """Show a tool call the moment it returns.
+
+        A search that took half a second and found three passages is the most
+        reassuring thing that can appear while the model is still thinking — so
+        it goes in the live panel, next to the step that produced it.
+        """
+        self._tools.append(call)
+        self._render()
+
+    def fail(self, message: str) -> None:
+        self._slot.empty()
+        self._status.update(label=message, state="error", expanded=True)
+
     def _render(self) -> None:
-        self._placeholder.markdown(
-            _stepper_html(self._steps, self._active, self._completed), unsafe_allow_html=True
+        lines = "".join(_live_tool_html(call) for call in self._tools)
+        self._slot.markdown(
+            _ledger_html(self._steps, self._active, self._done) + lines,
+            unsafe_allow_html=True,
         )
 
 
-def render_route_card(route: dict | None) -> None:
-    """Why this question took the pipeline it took — the router made a decision,
-    so it owes the user an explanation."""
-    if not route:
+def _live_tool_html(call: dict) -> str:
+    """One tool call, as it appears in the live panel."""
+    kind = "genel" if call.get("kind") == "genel" else "belge"
+    hits = call.get("hits")
+    found = f" · {hits} parça" if kind == "belge" and hits is not None else ""
+    seconds = call.get("seconds")
+    cost = f" · {seconds:.2f} sn" if isinstance(seconds, (int, float)) else ""
+    return (
+        f'<div class="dp-toolstrip">'
+        f'<span class="dp-chip {kind}">{_esc(call["name"])}</span>'
+        f'<span>{_esc(_args_text(call.get("args")))}{_esc(found)}{_esc(cost)}</span>'
+        f"</div>"
+    )
+
+
+def _args_text(args: dict) -> str:
+    return ", ".join(f"{key}={value!r}" for key, value in (args or {}).items()) or "—"
+
+
+def tool_strip(tool_calls: list[dict]) -> None:
+    """One line under the answer naming what the agent reached for.
+
+    Always visible, unlike the full log: which tool ran is the single most
+    useful fact about how an answer was produced, and burying it one click deep
+    would make the agent look like a black box again.
+    """
+    if not tool_calls:
         return
-    mode = route.get("mode", "basit")
-    icon, title, subtitle = ROUTE_META.get(mode, ("•", mode, ""))
-    reason = _esc(route.get("reason", "")) or subtitle
-    signals = route.get("signals") or {}
-    chips = "".join(
-        f'<span class="dp-pill neutral">{_esc(k)}: {_esc(v)}</span>'
-        for k, v in signals.items()
-    )
-    st.markdown(
-        f"""<div class="dp-route">
-              <div class="dp-route-head">
-                <span class="dp-route-icon">{icon}</span>
-                <span class="dp-route-title">Yönlendirici ajan → {_esc(title)}</span>
-              </div>
-              <div class="dp-route-reason">{reason}</div>
-              <div class="dp-route-signals">{chips}</div>
-            </div>""",
-        unsafe_allow_html=True,
-    )
+    chips = []
+    for call in tool_calls:
+        kind = "genel" if call.get("kind") == "genel" else "belge"
+        hits = call.get("hits")
+        found = f" → {hits} parça" if kind == "belge" and hits is not None else ""
+        label = call.get("note") or _TOOL_VERB.get(call["name"], "")
+        chips.append(
+            f'<span class="dp-chip {kind}">{_esc(call["name"])}</span>'
+            f'<span>{_esc(label)}{_esc(found)}</span>'
+        )
+    st.markdown(f'<div class="dp-toolstrip">{"".join(chips)}</div>', unsafe_allow_html=True)
 
 
 def render_tool_calls(tool_calls: list[dict]) -> None:
-    """What the agent chose to look up, and what came back."""
+    """The full log: arguments, timing, and what each tool handed back."""
     if not tool_calls:
         return
-    with st.expander(f"🛠️ Ajanın yaptığı araç çağrıları ({len(tool_calls)})"):
+    with st.expander(f"Araç çağrıları · {len(tool_calls)}"):
+        st.caption(
+            "Modelin kendi kararı: hangi aracı, hangi sorguyla çağırdı ve ne aldı. "
+            "Araçlar LangChain, akış LangGraph üzerinde yürütülür."
+        )
         for i, call in enumerate(tool_calls, 1):
-            args = call.get("args") or {}
-            pretty = ", ".join(f"{k}={v!r}" for k, v in args.items()) or "—"
+            seconds = call.get("seconds")
+            cost = f"{seconds:.2f} sn" if isinstance(seconds, (int, float)) else ""
+            note = call.get("note")
+            note_html = f'<div class="dp-tool-note">{_esc(note)}</div>' if note else ""
             st.markdown(
                 f'<div class="dp-tool">'
-                f'<div class="dp-tool-name">{i}. <code>{_esc(call["name"])}</code>'
-                f'<span class="dp-tool-args">({_esc(pretty)})</span></div>'
+                f'<div class="dp-tool-head">'
+                f'<span>{i:02d}</span>'
+                f'<span class="dp-tool-name">{_esc(call["name"])}</span>'
+                f'<span class="dp-tool-args">({_esc(_args_text(call.get("args")))})</span>'
+                f'<span class="dp-tool-cost">{_esc(cost)}</span>'
+                f"</div>"
+                f"{note_html}"
                 f'<div class="dp-tool-result">{_esc(call.get("preview", ""))}</div>'
                 f"</div>",
-                unsafe_allow_html=True,
-            )
-
-
-def render_agent_trace(trace: dict) -> None:
-    """Sub-questions and the sources found per sub-question (deep route only)."""
-    if not trace or not trace.get("sub_questions"):
-        return
-    with st.expander("🧠 Ajan adımları (alt-sorular ve kaynaklar)"):
-        st.markdown("**Planlayıcı ajan — alt-sorular**")
-        for i, sub in enumerate(trace.get("sub_questions", []), 1):
-            st.markdown(f"{i}. {_esc(sub)}")
-        st.markdown("**Getirici ajan — alt-soru başına kaynaklar**")
-        for item in trace.get("per_sub", []):
-            sources = ", ".join(
-                f"{_esc(s['source_name'])} ({s['score']:.2f})" for s in item["sources"]
-            ) or "—"
-            st.markdown(
-                f'<div class="dp-subq"><div class="dp-subq-q">{_esc(item["sub_question"])}</div>'
-                f'<div class="dp-subq-src">→ {sources}</div></div>',
                 unsafe_allow_html=True,
             )

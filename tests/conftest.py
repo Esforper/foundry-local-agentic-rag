@@ -3,11 +3,15 @@
 The unit tests never touch Foundry Local. `FakeFoundryClient` stands in for the
 real client with a deterministic, dependency-free embedding (word-hash bag) so
 that "similar text -> similar vectors" holds, and a scriptable `chat()`.
+
+The graph tests additionally inject LangChain's fake chat models in place of the
+three model handles `RegulationAgent` would otherwise build — see
+`tests/test_graph.py`. Without that, one assertion about a branch would cost a
+full CPU inference.
 """
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from types import SimpleNamespace
 
@@ -21,14 +25,15 @@ _EMBED_DIM = 128
 class FakeFoundryClient:
     """Drop-in replacement for FoundryClient in tests (no model, no network)."""
 
-    def __init__(self, chat_fn=None, tool_script=None, dim: int = _EMBED_DIM):
+    #: Present so `RegulationAgent` can be constructed over this double; the
+    #: graph tests inject their own models, so neither is ever dialled.
+    chat_model = SimpleNamespace(id="fake-chat-model")
+    base_url = "http://127.0.0.1:0/v1"
+
+    def __init__(self, chat_fn=None, dim: int = _EMBED_DIM):
         self.chat_fn = chat_fn
-        # tool_script: list of turns, each either a plain string (final answer) or
-        # a list of (tool_name, args_dict) to emit as tool calls.
-        self.tool_script = list(tool_script or [])
         self.dim = dim
         self.calls: list[tuple[str, str]] = []  # (system_prompt, user_prompt) per chat call
-        self.tool_turns: list[list[dict]] = []  # messages seen by chat_with_tools
 
     def _embed_one(self, text: str) -> list[float]:
         vec = [0.0] * self.dim
@@ -50,25 +55,6 @@ class FakeFoundryClient:
             return self.chat_fn(system_prompt, user_prompt)
         return "SAHTE MODEL CEVABI"
 
-    def supports_tools(self) -> bool:
-        return True
-
-    def chat_with_tools(self, messages: list[dict], tools: list[dict],
-                        max_tokens: int | None = None):
-        """Replay `tool_script`, one entry per call. Falls back to a plain answer."""
-        self.tool_turns.append(list(messages))
-        turn = self.tool_script.pop(0) if self.tool_script else "SAHTE ARAÇLI CEVAP"
-        if isinstance(turn, str):
-            return SimpleNamespace(content=turn, tool_calls=None)
-        calls = [
-            SimpleNamespace(
-                id=f"call_{i}",
-                function=SimpleNamespace(name=name, arguments=json.dumps(args)),
-            )
-            for i, (name, args) in enumerate(turn)
-        ]
-        return SimpleNamespace(content="", tool_calls=calls)
-
 
 @pytest.fixture
 def fake_client() -> FakeFoundryClient:
@@ -77,9 +63,9 @@ def fake_client() -> FakeFoundryClient:
 
 @pytest.fixture
 def make_client():
-    """Factory so tests can inject a custom chat function and/or a tool script."""
-    def _make(chat_fn=None, tool_script=None) -> FakeFoundryClient:
-        return FakeFoundryClient(chat_fn=chat_fn, tool_script=tool_script)
+    """Factory so tests can inject a custom chat function."""
+    def _make(chat_fn=None) -> FakeFoundryClient:
+        return FakeFoundryClient(chat_fn=chat_fn)
     return _make
 
 

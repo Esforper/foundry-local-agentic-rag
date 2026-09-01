@@ -15,6 +15,7 @@ import ast
 import json
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -109,23 +110,25 @@ def test_answer_query_pipeline(tmp_db, fake_client):
 
 
 def test_streamlit_ui():
-    """Plan option B: a Streamlit UI, exposing every answering strategy."""
-    import app  # noqa: F401 - import guards against a broken module
-
+    """Plan option B: a Streamlit UI — one question box, three tabs."""
     src = _src("app.py")
+    # Parsed rather than imported: importing it would boot Foundry Local, and a
+    # model download is not what a unit test should be waiting on.
+    ast.parse(src)
     assert "import streamlit" in src
-    # Automatic routing plus a manual override for each route, so the strategies
-    # can be compared on the same question.
-    assert {"Otomatik", "Basit", "Derin", "Araçlı"} <= set(app.MODES) or all(
-        label in src for label in ("Otomatik", "Basit", "Derin", "Araçlı")
-    )
-    assert set(app.MODES.values()) == {None, "basit", "derin", "arac"}
+    assert "st.chat_input" in src
+    for tab in ("Sohbet", "Belgeler", "Testler"):
+        assert tab in src
+    # The strategy selector is gone on purpose: the agent chooses a tool, and
+    # asking the user to choose one instead is what turned the old interface
+    # into a control panel for the backend.
+    assert "st.radio" not in src
 
 
 def test_source_citations():
     assert "[Kaynak:" in _src("rag/answer.py")               # citations embedded in the context
     assert "def render_sources" in _src("ui/components.py")   # UI renders a source panel
-    assert "render_sources" in _src("app.py")                # ...and the app uses it
+    assert "render_sources" in _src("ui/chat.py")             # ...and every answer uses it
 
 
 # --- Phase 3: testing & documentation ---
@@ -161,26 +164,28 @@ def test_latency_measured():
     assert "perf_counter" in src and "latency" in src
 
 
-def test_grounding_verification(make_client):
+def test_grounding_verification(fake_client):
     """Every answer is checked against the passages it was supposed to use.
 
     The shipped default is the lexical check (free, instant); the LLM verifier
     stays available and is asserted alongside it so both paths keep working.
     """
-    from rag.agents.verifier import VerifierAgent
+    from rag.verify import check_grounding, verify_with_model
 
     chunks = [{"source_name": "S", "text": "Kopya çeken öğrenciye kınama cezası verilir."}]
-    client = make_client(chat_fn=lambda s, u: '{"verdict": "grounded", "note": "ok"}')
-    agent = VerifierAgent(client)
 
-    grounded = agent.verify("q", "Kopya çeken öğrenciye kınama cezası verilir.", chunks)
+    grounded = check_grounding("Kopya çeken öğrenciye kınama cezası verilir.", chunks)
     assert grounded["verdict"] == "grounded"
-    assert client.calls == [], "the default check must not spend a model call"
+    assert fake_client.calls == [], "the default check must not spend a model call"
 
-    invented = agent.verify("q", "Öğrencinin diploması iptal edilip tazminat ödetilir.", chunks)
+    invented = check_grounding("Öğrencinin diploması iptal edilip tazminat ödetilir.", chunks)
     assert invented["verdict"] == "ungrounded"
 
-    assert agent.verify_with_model("q", "a", chunks)["verdict"] == "grounded"
+    graded = verify_with_model(
+        lambda system, user, max_tokens=None: '{"verdict": "grounded", "note": "ok"}',
+        "q", "a", chunks,
+    )
+    assert graded["verdict"] == "grounded"
 
 
 def test_readme_sections():
@@ -198,49 +203,70 @@ def test_modules_documented():
 
 
 # --- Beyond the plan: the agentic layer ---
-def test_router_is_model_free(tmp_db, fake_client):
-    """The router decides the strategy without spending an LLM call.
+def test_agent_graph_is_a_langgraph_state_machine(fake_client):
+    """The agent is a compiled LangGraph, and its nodes are the pipeline.
 
-    That is what makes adaptive routing affordable on CPU inference: the
-    decision costs one embedding, which the chosen route needs regardless.
+    Asserted structurally because the graph *is* the architecture: drop a node
+    and an answer still comes out — just unverified, or unrepaired.
     """
+    from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+    from langgraph.graph.state import CompiledStateGraph
+
+    from rag.graph import RegulationAgent
+
+    empty = FakeMessagesListChatModel(responses=[])
+    agent = RegulationAgent(fake_client, tool_llm=empty, answer_llm=empty, repair_llm=empty)
+
+    assert isinstance(agent.graph, CompiledStateGraph)
+    assert {"select", "tools", "answer", "repair", "verify"} <= set(agent.graph.get_graph().nodes)
+
+
+def test_tool_calling_agent(tmp_db, fake_client):
+    """Searching the documents and answering without them are separate tools.
+
+    Which one the model calls is the agent's only decision, and it decides more
+    than the wording: a `belge_ara` answer is cited and graded, a `genel_cevap`
+    answer is neither, because there is no document claim in it to grade.
+    """
+    from langchain_core.language_models.fake_chat_models import (
+        FakeMessagesListChatModel,
+        GenericFakeChatModel,
+    )
+    from langchain_core.messages import AIMessage
+
     from rag import store
-    from rag.agents.router import RouterAgent
+    from rag.graph import RegulationAgent
+    from rag.graph.tools import build_tools
+
+    assert {tool.name for tool in build_tools(fake_client)} == {
+        "belge_ara", "madde_getir", "genel_cevap"
+    }
 
     texts = ["Kopya çeken öğrenciye kınama cezası verilebilir."]
     embs = fake_client.embed(texts)
     store.add_document("d.pdf", "Kılavuz", "h1", chunks=[
-        {"ordinal": 0, "section": "MADDE 54 › a) Kınama", "text": texts[0], "embedding": embs[0]}
-    ])
-
-    route = RouterAgent(fake_client).route("Kopya çeken öğrenciye kınama cezası verilir mi?")
-    assert route.mode in {"reddet", "basit", "derin", "arac"}
-    assert fake_client.calls == []
-
-
-def test_tool_calling_agent(tmp_db, make_client):
-    """The model chooses what to look up, instead of being handed a fixed context."""
-    from rag import store
-    from rag.agents.react import ReactAgent
-    from rag.agents.tools import TOOL_SCHEMAS
-
-    assert {t["function"]["name"] for t in TOOL_SCHEMAS} == {
-        "belge_ara", "madde_getir", "belgeleri_listele"
-    }
-
-    client = make_client(tool_script=[
-        [("belge_ara", {"sorgu": "kopya"})],
-        "Araç sonucuna göre kınama cezası verilir.",
-    ])
-    texts = ["Kopya çeken öğrenciye kınama cezası verilebilir."]
-    embs = client.embed(texts)
-    store.add_document("d.pdf", "Kılavuz", "h1", chunks=[
         {"ordinal": 0, "section": None, "text": texts[0], "embedding": embs[0]}
     ])
 
-    result = ReactAgent(client).answer("kopya cezası nedir?")
-    assert result["tool_calls"][0]["name"] == "belge_ara"
-    assert result["sources"]
+    def _agent(call: dict, answer: str) -> RegulationAgent:
+        return RegulationAgent(
+            fake_client,
+            tool_llm=FakeMessagesListChatModel(responses=[
+                AIMessage(content="", tool_calls=[{**call, "id": "c1", "type": "tool_call"}])
+            ]),
+            answer_llm=GenericFakeChatModel(messages=iter([AIMessage(answer)] * 4)),
+            repair_llm=GenericFakeChatModel(messages=iter([AIMessage(answer)] * 4)),
+        )
+
+    searched = _agent({"name": "belge_ara", "args": {"sorgu": "kopya"}},
+                      "Kopya çeken öğrenciye kınama cezası verilebilir.").answer("kopya cezası?")
+    assert searched["trace"]["tool_calls"][0]["name"] == "belge_ara"
+    assert searched["sources"]
+
+    chatted = _agent({"name": "genel_cevap", "args": {"konu": "selam"}},
+                     "Merhaba!").answer("merhaba")
+    assert chatted["trace"]["mode"] == "genel"
+    assert chatted["sources"] == []
 
 
 def test_chunks_carry_their_section():
@@ -306,6 +332,17 @@ def test_decoding_avoids_greedy_collapse():
     src = _src("rag/foundry_client.py")
     assert src.count("_decoding(") >= 4  # definition + three call sites
 
+    # The graph reaches the same runtime through LangChain, so both rules have
+    # to hold on that path too — a guard protecting only the legacy client is
+    # no guard at all.
+    from rag.graph.llm import make_chat_model
+
+    model = make_chat_model(SimpleNamespace(chat_model=SimpleNamespace(id="m"),
+                                            base_url="http://127.0.0.1:0/v1"))
+    assert model.temperature == config.TEMPERATURE
+    assert model.top_p == config.TOP_P
+    assert "frequency_penalty" not in (model.model_kwargs or {})
+
 
 def test_context_budget_is_enforced():
     """Prompt length is capped, because prefill dominates latency on CPU."""
@@ -326,3 +363,17 @@ def test_every_requirement_maps_to_a_real_check():
         check = r.get("check")
         if check:
             assert check in g and callable(g[check]), f"{r['id']} -> eksik kontrol: {check}"
+
+
+def test_the_answer_budget_stays_small_enough_to_cut_a_loop():
+    """The most effective setting in the config, and the easiest to "tidy" back.
+
+    A repetition loop needs room. Measured over the same eight questions on
+    qwen3-1.7b: 400 tokens gave 3/8 correct with 4 collapses; 220 tokens with a
+    three-sentence rule gave 6/8 with 1. Raising this budget undoes that.
+    """
+    from rag import config
+    from rag.answer import SYSTEM_PROMPT
+
+    assert config.MAX_OUTPUT_TOKENS <= 260, "a longer budget is a longer loop"
+    assert "3 cümle" in SYSTEM_PROMPT, "the sentence cap is half of the fix"

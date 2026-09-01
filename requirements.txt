@@ -8,6 +8,13 @@ streamlit
 pypdf
 numpy
 
+# --- Agent layer ---
+# The graph and its tools. `langchain-openai` is what attaches to Foundry Local:
+# the local service speaks the OpenAI protocol, so ChatOpenAI needs nothing but
+# a base URL — no key, no network, no cloud provider.
+langgraph
+langchain-core
+langchain-openai
+
 # --- UI enhancements (optional; the app degrades gracefully if missing) ---
-st-annotated-text   # highlighted query terms inside source citations
 streamlit-lottie    # optional animations (drop local JSON into assets/lottie/)

@@ -6,8 +6,11 @@ official pattern from Microsoft Learn (Foundry Local + OpenAI SDK).
 """
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 import sys
+import time
 from collections.abc import Iterator
 from types import SimpleNamespace
 
@@ -35,6 +38,60 @@ _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL)
 # Model families whose Foundry Local catalog entry lists tool-calling support.
 # Checked against the resolved model id (e.g. "qwen3-4b-generic-cpu").
 _TOOL_CAPABLE_FAMILIES = ("qwen3", "qwen2.5", "phi-4-mini", "mistral-nemo", "ministral")
+
+
+#: How long to give the Foundry CLI to answer. It is a local status query; if it
+#: has not answered by now something is wrong and booting our own runtime is the
+#: better move than blocking the app's startup any longer.
+_DISCOVERY_TIMEOUT = 8.0
+
+
+def discover_service_url() -> str | None:
+    """Where the already-running Foundry Local service listens, or None.
+
+    Asks the CLI rather than guessing a port: `foundry status -o json` reports
+    `service.webUrls`, which is the same address the SDK would eventually hand
+    us — but without paying for the SDK's execution-provider registration first.
+
+    This is the difference between `streamlit run app.py` being usable and not.
+    Booting a second runtime when one is already Ready is not merely wasteful:
+    measured on this machine it sat at 10% of a CUDA execution-provider download
+    twelve minutes in, behind a spinner, while the running service answered in
+    milliseconds the whole time.
+    """
+    try:
+        proc = subprocess.run(
+            ["foundry", "status", "-o", "json"],
+            capture_output=True, text=True, timeout=_DISCOVERY_TIMEOUT,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None  # CLI not installed or not on PATH — nothing to discover
+    if proc.returncode != 0:
+        return None
+    try:
+        service = json.loads(proc.stdout).get("service") or {}
+    except json.JSONDecodeError:
+        return None
+    urls = service.get("webUrls") or []
+    if not service.get("ready") or not urls:
+        return None
+    return f"{urls[0].rstrip('/')}/v1"
+
+
+def _pick_variant(ids: list[str], alias: str) -> str:
+    """The model id to use for `alias`, preferring an accelerated build.
+
+    Foundry Local publishes the same model in several execution-provider
+    variants — `qwen3-1.7b-cuda-gpu`, `qwen3-1.7b-generic-cpu` — and when the
+    app attaches to a service someone else started, whichever one happens to be
+    listed first is not necessarily the fast one. Measured on this machine and
+    the same question: the CUDA build answered in 30 seconds, the CPU build in
+    141. Worth one line of sorting.
+    """
+    matches = [model_id for model_id in ids if alias in model_id]
+    if not matches:
+        return alias
+    return sorted(matches, key=lambda model_id: ("cpu" in model_id, model_id))[0]
 
 
 def _strip_think(text: str) -> str:
@@ -123,7 +180,11 @@ class FoundryClient:
 
         # 5. Start the OpenAI-compatible local REST service and connect a client.
         self.manager.start_web_service()
-        base_url = f"{self.manager.urls[0]}/v1"
+        # Kept as an attribute, not a local: `rag.graph.llm` builds LangChain's
+        # ChatOpenAI against this exact address, so "which service is this app
+        # talking to" has to have one answer both halves can read.
+        self.base_url = f"{self.manager.urls[0]}/v1"
+        base_url = self.base_url
         self.client = openai.OpenAI(base_url=base_url, api_key="none")  # api key not used locally
         print(f"[foundry-local] hazır — {base_url}", file=sys.stderr, flush=True)
 
@@ -200,10 +261,11 @@ class FoundryClient:
         """
         self = cls.__new__(cls)
         self.manager = None
+        self.base_url = base_url
         self.client = openai.OpenAI(base_url=base_url, api_key="none")
         ids = [m.id for m in self.client.models.list().data]
-        self.chat_model = SimpleNamespace(id=next((i for i in ids if chat_alias in i), chat_alias))
-        self.embed_model = SimpleNamespace(id=next((i for i in ids if embed_alias in i), embed_alias))
+        self.chat_model = SimpleNamespace(id=_pick_variant(ids, chat_alias))
+        self.embed_model = SimpleNamespace(id=_pick_variant(ids, embed_alias))
 
         # /v1/models lists everything in the catalog, loaded or not, so a model can
         # be resolvable here and still fail on the first real call. Surface that as
@@ -270,8 +332,8 @@ class FoundryClient:
         """One tool-calling turn. Returns the assistant message (content stripped).
 
         The caller owns the loop — it inspects `.tool_calls`, runs them, appends
-        the results and calls back in. Kept unopinionated so `rag.agents.react`
-        can decide how many rounds are affordable.
+        the results and calls back in. Kept unopinionated, and now used only by
+        the eval baseline — the graph goes through LangChain instead.
 
         Two Foundry Local specifics are handled here rather than at every call site:
         `tool_choice="required"` is not honoured (the model answers in prose and

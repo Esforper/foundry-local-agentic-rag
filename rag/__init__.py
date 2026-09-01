@@ -1,1 +1,1 @@
-"""Local disciplinary-process RAG assistant (Foundry Local + SQLite)."""
+"""Local school-regulations RAG assistant (Foundry Local + SQLite)."""
