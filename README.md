@@ -1,6 +1,6 @@
 # Offline RAG Assistant
 
-**English summary.** A Turkish question-answering assistant for university regulations that runs entirely on the device with Microsoft Foundry Local. Built during a Microsoft summer internship.
+**English summary.** A Turkish question-answering assistant for university regulations that runs entirely on the device with Microsoft Foundry Local. Built as the project for the online Microsoft Türkiye AI Innovators program, summer 2026.
 
 - **Flow:** a LangGraph graph lets a small language model pick one of three tools (search documents, fetch an article by number, or answer without documents), then writes the answer, repairs it if needed and checks it. Tool rounds are capped at 2.
 - **Retrieval:** structure-aware chunking by article, then dense and BM25 search merged with reciprocal rank fusion.
@@ -15,7 +15,7 @@ The rest of this document is in Turkish.
 > **Yerel Okul Yönetmeliği Asistanı** — Tamamen çevrimdışı, Türkçe **RAG** asistanı.
 > **LangGraph + LangChain** üzerine kurulu, Microsoft **Foundry Local** ile çalışır.
 >
-> 🎓 Microsoft yaz stajı projesi · 🧠 SLM (küçük dil modeli) tabanlı · 🔌 %100 çevrimdışı · 🇹🇷 Türkçe
+> 🎓 Microsoft Türkiye AI Innovators programı projesi (Yaz 2026) · 🧠 SLM (küçük dil modeli) tabanlı · 🔌 %100 çevrimdışı · 🇹🇷 Türkçe
 
 Bir üniversitenin **yönetmelik, yönerge ve kılavuz** belgelerini yükleyip — eğitim-öğretim ve sınav
 yönetmeliği, öğrenci disiplin süreçleri, burs yönergesi, etik ilkeler — sorulara **yalnızca o belgelere
