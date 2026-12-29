@@ -1,6 +1,18 @@
-# foundry-local-agentic-rag
+# Offline RAG Assistant
 
-> **Yerel Okul Yönetmeliği Asistanı** — Tamamen çevrimdışı, Türkçe, **agentic RAG** asistanı.
+**English summary.** A Turkish question-answering assistant for university regulations that runs entirely on the device with Microsoft Foundry Local. Built during a Microsoft summer internship.
+
+- **Flow:** a LangGraph graph lets a small language model pick one of three tools (search documents, fetch an article by number, or answer without documents), then writes the answer, repairs it if needed and checks it. Tool rounds are capped at 2.
+- **Retrieval:** structure-aware chunking by article, then dense and BM25 search merged with reciprocal rank fusion.
+- **Checks:** answers cite their sources and pass a lexical grounding check. If the small model starts repeating itself, the answer is regenerated once with a shorter context.
+- **What I measured:** on a CPU-only laptop, reading the prompt took 89% of the response time, so the work went into shrinking the context rather than the answer. Answers still take tens of seconds on that machine.
+- **Stack:** Python, LangGraph, LangChain, Foundry Local (qwen3), SQLite, Streamlit.
+
+The rest of this document is in Turkish.
+
+---
+
+> **Yerel Okul Yönetmeliği Asistanı** — Tamamen çevrimdışı, Türkçe **RAG** asistanı.
 > **LangGraph + LangChain** üzerine kurulu, Microsoft **Foundry Local** ile çalışır.
 >
 > 🎓 Microsoft yaz stajı projesi · 🧠 SLM (küçük dil modeli) tabanlı · 🔌 %100 çevrimdışı · 🇹🇷 Türkçe
